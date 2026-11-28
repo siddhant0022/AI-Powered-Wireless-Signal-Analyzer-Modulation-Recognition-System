@@ -1,0 +1,139 @@
+{
+  "task": "mod_only",
+  "dataset": "simulated",
+  "seed": 2026,
+  "run_name": "mod_only_sim_s2026_20261128T044210642568Z_13536",
+  "device": "cpu",
+  "smoke": true,
+  "effective_config": {
+    "dataset": "simulated",
+    "seed": 2026,
+    "device": "cpu",
+    "epochs": 1,
+    "full_run_epochs": 100,
+    "patience": 15,
+    "batch_size": 256,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "scheduler": "ReduceLROnPlateau(factor=0.5, patience=3)",
+    "random_phase_augmentation": true,
+    "use_snr": false,
+    "checkpoint_selection_rule": "lowest validation modulation cross-entropy loss",
+    "smoke_training_frames": 512,
+    "smoke_validation_test_frames": 512
+  },
+  "checkpoint_selection_rule": "lowest validation modulation cross-entropy loss",
+  "test_frames": 512,
+  "modulation": {
+    "overall_accuracy": 0.064453125,
+    "accuracy_by_snr_range": {
+      "snr_ge_10_db": {
+        "accuracy": 0.07086614173228346,
+        "count": 127
+      },
+      "snr_0_to_9_db": {
+        "accuracy": 0.06153846153846154,
+        "count": 130
+      },
+      "snr_lt_0_db": {
+        "accuracy": 0.06274509803921569,
+        "count": 255
+      }
+    },
+    "accuracy_by_snr": {
+      "-20": {
+        "accuracy": 0.08333333333333333,
+        "count": 36
+      },
+      "-18": {
+        "accuracy": 0.07407407407407407,
+        "count": 27
+      },
+      "-16": {
+        "accuracy": 0.037037037037037035,
+        "count": 27
+      },
+      "-14": {
+        "accuracy": 0.038461538461538464,
+        "count": 26
+      },
+      "-12": {
+        "accuracy": 0.13636363636363635,
+        "count": 22
+      },
+      "-10": {
+        "accuracy": 0.0,
+        "count": 23
+      },
+      "-8": {
+        "accuracy": 0.04,
+        "count": 25
+      },
+      "-6": {
+        "accuracy": 0.0,
+        "count": 25
+      },
+      "-4": {
+        "accuracy": 0.13636363636363635,
+        "count": 22
+      },
+      "-2": {
+        "accuracy": 0.09090909090909091,
+        "count": 22
+      },
+      "0": {
+        "accuracy": 0.06451612903225806,
+        "count": 31
+      },
+      "2": {
+        "accuracy": 0.125,
+        "count": 24
+      },
+      "4": {
+        "accuracy": 0.08695652173913043,
+        "count": 23
+      },
+      "6": {
+        "accuracy": 0.043478260869565216,
+        "count": 23
+      },
+      "8": {
+        "accuracy": 0.0,
+        "count": 29
+      },
+      "10": {
+        "accuracy": 0.08333333333333333,
+        "count": 24
+      },
+      "12": {
+        "accuracy": 0.0,
+        "count": 22
+      },
+      "14": {
+        "accuracy": 0.038461538461538464,
+        "count": 26
+      },
+      "16": {
+        "accuracy": 0.12,
+        "count": 25
+      },
+      "18": {
+        "accuracy": 0.1,
+        "count": 30
+      }
+    }
+  },
+  "snr_estimation": null,
+  "parameter_count": 220427,
+  "best_epoch": 1,
+  "epochs_run": 1,
+  "wall_time_seconds": 45.549156900000526,
+  "validation_accuracy_max": {
+    "epoch": 1,
+    "accuracy": 0.08984375
+  },
+  "test_accuracy_at_max_val_accuracy_epoch": 0.064453125,
+  "max_accuracy_checkpoint": "best.pt",
+  "max_accuracy_checkpoint_note": "Checkpoint for validation-accuracy epoch 1 is saved as best.pt.",
+  "completed": true
+}

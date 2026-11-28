@@ -1,0 +1,2 @@
+epoch,train_loss,val_loss,val_mod_acc,val_snr_mae_db,epoch_seconds
+1,2.559867262840271,2.3971163034439087,0.08984375,,16.103530000022147
