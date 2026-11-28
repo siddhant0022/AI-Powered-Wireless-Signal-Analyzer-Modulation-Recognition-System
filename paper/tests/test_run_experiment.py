@@ -3,10 +3,12 @@ import json
 import numpy as np
 
 from paper.run_experiment import (
+    TASK_SPECS,
     ROOT,
     _smoke_dataset,
     _validation_accuracy_checkpoint,
     run_experiment,
+    run_folder_name,
 )
 
 
@@ -40,6 +42,68 @@ def test_smoke_dataset_caps_only_training_frames_and_preserves_holdouts(tmp_path
             )
 
 
+def test_anomaly_smoke_sample_retains_labels_and_both_classes(tmp_path):
+    frame_count = 240
+    split = np.repeat(np.arange(3, dtype=np.int8), 80)
+    anomaly = np.tile(np.repeat([0, 1], 40).astype(np.int8), 3)
+    mod = np.arange(frame_count, dtype=np.int16) % 11
+    mod[anomaly == 1] = -1
+    anomaly_type = np.zeros(frame_count, dtype=np.int8)
+    anomaly_type[anomaly == 1] = np.arange(np.count_nonzero(anomaly)) % 5 + 1
+    source = tmp_path / "source_anomaly.npz"
+    output = tmp_path / "smoke_anomaly.npz"
+    np.savez_compressed(
+        source,
+        X=np.zeros((frame_count, 2, 128), dtype=np.float32),
+        mod=mod,
+        snr=np.resize(np.arange(-20, 20, 2), frame_count),
+        split=split,
+        channel=np.zeros(frame_count, dtype=np.int8),
+        anomaly=anomaly,
+        anomaly_type=anomaly_type,
+        quality=np.zeros(frame_count, dtype=np.int8),
+    )
+
+    _smoke_dataset(
+        source, output, training_frames=80, include_anomalies=True
+    )
+
+    with np.load(output) as smoke:
+        assert {"channel", "anomaly_type", "quality"}.issubset(smoke.files)
+        for split_id in range(3):
+            in_split = smoke["split"] == split_id
+            assert in_split.sum() == 80
+            assert set(smoke["anomaly"][in_split].tolist()) == {0, 1}
+            assert np.any(smoke["mod"][in_split] >= 0)
+            assert np.any(smoke["mod"][in_split] == -1)
+
+
+def test_task_specs_encode_requested_tuned_weights():
+    assert TASK_SPECS["radioml_snr"]["lambda_snr"] == 5.0
+    assert TASK_SPECS["radioml_snr"]["snr_loss_beta"] == 0.1
+    assert TASK_SPECS["sim_snr_only"]["lambda_snr"] == 5.0
+    assert TASK_SPECS["sim_snr_only"]["snr_loss_beta"] == 0.1
+    assert TASK_SPECS["sim_all_tuned"]["lambda_snr"] == 5.0
+    assert TASK_SPECS["sim_all_tuned"]["snr_loss_beta"] == 0.1
+    assert TASK_SPECS["sim_all_tuned"]["use_anomaly_type"] is True
+    assert {
+        TASK_SPECS[f"sim_snr_lambda_{value}"]["lambda_snr"]
+        for value in ("0p5", "1", "2")
+    } == {0.5, 1.0, 2.0}
+
+
+def test_task_folder_names_do_not_duplicate_dataset_suffix():
+    assert run_folder_name("sim_snr_lambda_0p5", "simulated", 2026) == (
+        "sim_snr_lambda_0p5_s2026"
+    )
+    assert run_folder_name("radioml_snr", "radioml", 2026) == (
+        "radioml_snr_s2026"
+    )
+    assert run_folder_name("mod_only", "simulated", 2026) == (
+        "mod_only_sim_s2026"
+    )
+
+
 def test_completed_run_is_skipped_before_dataset_access(tmp_path, capsys):
     run_dir = tmp_path / "mod_only_sim_s2026"
     run_dir.mkdir()
@@ -58,6 +122,28 @@ def test_completed_run_is_skipped_before_dataset_access(tmp_path, capsys):
 
     assert returned_path == metrics_path
     assert json.loads(metrics_path.read_text(encoding="utf-8"))["completed"]
+    assert "Skipping completed run" in capsys.readouterr().out
+
+
+def test_completed_v1_run_is_skipped_without_effective_config(tmp_path, capsys):
+    run_dir = tmp_path / "mod_only_sim_s2026"
+    run_dir.mkdir()
+    metrics_path = run_dir / "metrics.json"
+    metrics_path.write_text(json.dumps({
+        "task": "mod_only",
+        "dataset": "simulated",
+        "seed": 2026,
+        "completed": True,
+        "checkpoint_selection_rule": "lowest validation modulation cross-entropy loss",
+        "validation_accuracy_max": {"epoch": 5, "accuracy": 0.81},
+        "snr_estimation": None,
+    }), encoding="utf-8")
+
+    returned_path = run_experiment(
+        "mod_only", "simulated", 2026, tmp_path / "missing_data", tmp_path
+    )
+
+    assert returned_path == metrics_path
     assert "Skipping completed run" in capsys.readouterr().out
 
 

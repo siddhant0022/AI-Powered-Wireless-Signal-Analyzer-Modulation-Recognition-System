@@ -2,16 +2,20 @@
 
 This folder is being built task by task. Current implementation:
 
-- `run_experiment.py` — Task 1 modulation-only runner. It reuses the existing
-  trainer and evaluation helpers.
-- `run_all.sh` — launches the six Task 1 dataset/seed combinations sequentially,
-  each in a fresh Python subprocess.
+- `run_experiment.py` — Task 1 and Task 2 runner. Training is delegated to the
+  existing `train.py`; test metrics use the existing SNR/anomaly evaluation
+  helpers.
+- `run_all.sh` — launches runs in the required order, each in a fresh Python
+  subprocess, with task/seed subset selection.
+- `make_tables.py` — `load_metrics(path)` normalizes schema-v1/v2 metric JSON
+  for future table generation.
 - `tests/test_run_experiment.py` — tests smoke-data selection, completion
-  skipping, and rejection of incomplete runs.
+  skipping, rejection of incomplete runs, task weights, and anomaly smoke data.
+- `tests/test_make_tables.py` — tests metrics schema normalization.
 - `tests/test_radioml_split.py` — checks RadioML split counts and verifies the
   training and evaluation loaders read the same stored split IDs.
 
-## Reproduce Task 1
+## Task 1: modulation-only
 
 Run one full experiment. The default data and output folders are repo-relative;
 the explicit paths below can also point to Kaggle locations:
@@ -25,17 +29,39 @@ set to 100 epochs maximum and patience 15, with Adam (`lr=1e-3`,
 `weight_decay=1e-4`), batch size 256, the existing scheduler, and existing
 random-phase augmentation. The device is selected automatically.
 
-Run all six Task 1 experiments:
+Run every configured task and seed:
 
 ```bash
 bash paper/run_all.sh
 ```
 
-Set `DATA_DIR`, `OUT_DIR`, and/or `PYTHON_BIN` when invoking `run_all.sh` to
-override paths or the interpreter. Each call to `run_experiment.py` is a new
-subprocess. The wrapper passes the dataset file using `train.py`'s existing
-`--data` option and passes the output parent using `--out-dir`; the trainer
-does not hardcode `results/` when those options are provided.
+Select a subset of tasks/seeds and paths:
+
+```bash
+bash paper/run_all.sh --tasks radioml_snr,sim_snr_only --seeds 2026,2027,2028 --data-dir /kaggle/input/my-datasets --out-dir /kaggle/working/results_paper
+```
+
+By default, tasks run in this order: `mod_only`, `radioml_snr`,
+`sim_snr_only`, `sim_snr_lambda_0p5`, `sim_snr_lambda_1`,
+`sim_snr_lambda_2`, `sim_all_tuned`. `mod_only` runs on both datasets; other
+tasks use their configured dataset. Each run is a new subprocess. For default
+seeds 2026/2027/2028, run folders are:
+
+```text
+mod_only_sim_s2026, mod_only_sim_s2027, mod_only_sim_s2028
+mod_only_radioml_s2026, mod_only_radioml_s2027, mod_only_radioml_s2028
+radioml_snr_s2026, radioml_snr_s2027, radioml_snr_s2028
+sim_snr_only_s2026, sim_snr_only_s2027, sim_snr_only_s2028
+sim_snr_lambda_0p5_s2026, sim_snr_lambda_0p5_s2027, sim_snr_lambda_0p5_s2028
+sim_snr_lambda_1_s2026, sim_snr_lambda_1_s2027, sim_snr_lambda_1_s2028
+sim_snr_lambda_2_s2026, sim_snr_lambda_2_s2027, sim_snr_lambda_2_s2028
+sim_all_tuned_s2026, sim_all_tuned_s2027, sim_all_tuned_s2028
+```
+
+Each run skips only when its metrics file exists, is marked completed, and
+matches task, dataset, and seed. This also supports existing schema-v1
+`mod_only` metrics without requiring newer configuration fields. `results_paper/`
+is ignored by git.
 
 Smoke tests always write to a unique folder under `results_paper/_smoke/`, run
 on CPU for one epoch, print `SMOKE`, and sample exactly 512 eligible training
@@ -68,10 +94,63 @@ passed through `--data-dir`.
 
 The saved history includes per-epoch validation accuracy. The existing trainer
 retains `best.pt` (minimum validation loss) and `last.pt` (final epoch), not a
-checkpoint at every accuracy peak. The wrapper records the maximum-validation-
-accuracy epoch and evaluates its test accuracy only if that epoch matches
-either saved checkpoint; otherwise the metrics document that no such checkpoint
-exists. The actual case is determined and recorded for each run.
+checkpoint at every accuracy peak. The wrapper records the peak epoch and its
+test accuracy only if that epoch matches a saved checkpoint.
 
-Only Task 1 is implemented in this stage. Tasks 2–5 and Kaggle notebook cells
-will be added in their respective task steps.
+## Task 2: multi-task runs
+
+The trainer has no command-line option for choosing a checkpoint selection
+criterion. Its SNR-head-only score is hardcoded as
+`val_mod_acc - 0.5 * val_snr_mae_db / 20`; the anomaly-head score adds
+`val_anomaly_f1` (at threshold 0.5). The wrapper records the rule, best epoch,
+and best score. It also records the highest validation modulation-accuracy
+epoch and whether it is `best.pt`; it does not evaluate a non-best checkpoint
+on the test set.
+
+Experiment configurations:
+
+- `radioml_snr`: RadioML modulation + SNR, tuned `lambda_snr=5`,
+  `beta=0.1`.
+- `sim_snr_only` (A): simulated modulation + SNR, `lambda_snr=5`, `beta=0.1`.
+- `sim_snr_lambda_0p5`, `sim_snr_lambda_1`, `sim_snr_lambda_2` (C): simulated
+  SNR-head-only sweep at `lambda_snr=0.5/1/2`, each with `beta=0.1`.
+- `sim_all_tuned` (B): simulated modulation + SNR + anomaly + anomaly-type,
+  `lambda_snr=5`, `beta=0.1`; anomaly/type loss weights retain trainer defaults
+  `lambda_anom=0.5` and `lambda_type=1`.
+
+Run one full experiment:
+
+```powershell
+python paper/run_experiment.py --task radioml_snr --dataset radioml --seed 2026 --data-dir data --out-dir results_paper
+python paper/run_experiment.py --task sim_snr_only --dataset simulated --seed 2026 --data-dir data --out-dir results_paper
+python paper/run_experiment.py --task sim_all_tuned --dataset simulated --seed 2026 --data-dir data --out-dir results_paper
+python paper/run_experiment.py --task sim_snr_lambda_0p5 --dataset simulated --seed 2026 --data-dir data --out-dir results_paper
+```
+
+All full runs use seeds 2026, 2027, and 2028, max 100 epochs and patience 15. `run_all.sh` runs
+the six Task 1 experiments first, then `radioml_snr`, A, the three C sweep
+values, and B. Every run is a new process; completed runs are skipped only if
+their `metrics.json` contains `"completed": true`.
+
+Smoke tests (CPU, one epoch) for A, B, and each C sweep value:
+
+```powershell
+python paper/run_experiment.py --task sim_snr_only --dataset simulated --seed 2026 --smoke --data-dir data --out-dir results_paper
+python paper/run_experiment.py --task sim_all_tuned --dataset simulated --seed 2026 --smoke --data-dir data --out-dir results_paper
+python paper/run_experiment.py --task sim_snr_lambda_0p5 --dataset simulated --seed 2026 --smoke --data-dir data --out-dir results_paper
+python paper/run_experiment.py --task sim_snr_lambda_1 --dataset simulated --seed 2026 --smoke --data-dir data --out-dir results_paper
+python paper/run_experiment.py --task sim_snr_lambda_2 --dataset simulated --seed 2026 --smoke --data-dir data --out-dir results_paper
+python paper/run_experiment.py --task radioml_snr --dataset radioml --seed 2026 --smoke --data-dir data --out-dir results_paper
+```
+
+Metrics are calculated from the selected `best.pt` checkpoint. SNR, quality,
+and modulation statistics use `evaluate_snr._compute_metrics`. For B, anomaly
+thresholds are selected on validation by the existing max-F1 helper, then
+`evaluate_anomaly._compute_test_metrics` evaluates the held-out test split.
+No existing evaluator or trainer source is modified.
+
+Metrics schema v2 adds `schema_version`, uses `task` exactly as supplied on the
+command line, and stores checkpoint selection and validation-accuracy peak
+information. `make_tables.load_metrics(path)` normalizes v1 metrics
+(`checkpoint_selection_rule` and `validation_accuracy_max`) to the v2 field
+layout.
