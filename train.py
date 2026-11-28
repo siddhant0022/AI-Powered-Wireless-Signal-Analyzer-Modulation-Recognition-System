@@ -695,6 +695,7 @@ def train(args):
 
     if not args.use_snr:
         model, _ = load_model_checkpoint(best_model_path, map_location=device)
+        model = model.to(device)
         summary = _save_test_outputs(
             model, data_path, args.batch_size, device, output_dir
         )
