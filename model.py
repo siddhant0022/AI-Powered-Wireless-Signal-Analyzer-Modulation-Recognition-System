@@ -10,6 +10,8 @@ import numpy as np
 import torch
 from torch import nn
 
+from cfo_compensation import compensate_cfo
+
 
 def scale_snr_target(snr_db):
     """Scale SNR dB labels into the model's training range."""
@@ -48,8 +50,9 @@ def unpack_model_output(output):
 class ResBlock(nn.Module):
     """Two same-width convolutions with a residual connection."""
 
-    def __init__(self, channels, kernel_size):
+    def __init__(self, channels, kernel_size, residual=True):
         super().__init__()
+        self.residual = residual
         padding = kernel_size // 2
         self.conv1 = nn.Conv1d(channels, channels, kernel_size, padding=padding, bias=False)
         self.bn1 = nn.BatchNorm1d(channels)
@@ -61,18 +64,22 @@ class ResBlock(nn.Module):
         residual = x
         x = self.relu(self.bn1(self.conv1(x)))
         x = self.bn2(self.conv2(x))
-        return self.relu(x + residual)
+        return self.relu(x + residual if self.residual else x)
 
 
 class MultiTaskCNN(nn.Module):
     def __init__(self, n_mod=11, use_snr=False, widths=(32, 64, 128), dropout=0.3,
-                 snr_loss_beta=1.0, use_anomaly=False, use_anomaly_type=False):
+                 snr_loss_beta=1.0, use_anomaly=False, use_anomaly_type=False,
+                 use_fft=False, residual=True, cfo_compensate=False):
         super().__init__()
         if snr_loss_beta <= 0:
             raise ValueError("snr_loss_beta must be positive")
         if use_anomaly_type and not use_anomaly:
             raise ValueError("use_anomaly_type requires use_anomaly=True")
         w1, w2, w3 = widths
+        self.use_fft = use_fft
+        self.residual = residual
+        self.cfo_compensate = cfo_compensate
         self.n_mod = n_mod
         self.use_snr = use_snr
         self.use_anomaly = use_anomaly
@@ -84,17 +91,17 @@ class MultiTaskCNN(nn.Module):
             nn.Conv1d(2, w1, kernel_size=7, padding=3, bias=False),
             nn.BatchNorm1d(w1),
             nn.ReLU(inplace=True),
-            ResBlock(w1, kernel_size=5),
+            ResBlock(w1, kernel_size=5, residual=residual),
             nn.MaxPool1d(2),
             nn.Conv1d(w1, w2, kernel_size=5, padding=2, bias=False),
             nn.BatchNorm1d(w2),
             nn.ReLU(inplace=True),
-            ResBlock(w2, kernel_size=5),
+            ResBlock(w2, kernel_size=5, residual=residual),
             nn.MaxPool1d(2),
             nn.Conv1d(w2, w3, kernel_size=3, padding=1, bias=False),
             nn.BatchNorm1d(w3),
             nn.ReLU(inplace=True),
-            ResBlock(w3, kernel_size=3),
+            ResBlock(w3, kernel_size=3, residual=residual),
             nn.MaxPool1d(2),
         )
         self.shared = nn.Sequential(
@@ -103,20 +110,30 @@ class MultiTaskCNN(nn.Module):
             nn.Dropout(dropout),
         )
         self.modulation_head = nn.Linear(128, n_mod)
+        self.spectrum = nn.Sequential(nn.Linear(128, 64), nn.ReLU()) if use_fft else None
+        aux = 192 if use_fft else 128
         self.snr_head = (
-            nn.Sequential(nn.Linear(128, 64), nn.ReLU(inplace=True), nn.Linear(64, 1))
+            nn.Sequential(nn.Linear(aux, 64), nn.ReLU(inplace=True), nn.Linear(64, 1))
             if use_snr else None
         )
-        self.anomaly_head = nn.Linear(128, 1) if use_anomaly else None
+        self.anomaly_head = nn.Linear(aux, 1) if use_anomaly else None
         self.anomaly_type_head = (
-            nn.Linear(128, 5) if use_anomaly_type else None
+            nn.Linear(aux, 5) if use_anomaly_type else None
         )
 
     def forward(self, x):
+        if self.cfo_compensate:
+            x = compensate_cfo(x)
         features = self.features(x)
         pooled = torch.cat((features.mean(dim=-1), features.amax(dim=-1)), dim=1)
         shared = self.shared(pooled)
         logits = self.modulation_head(shared)
+        if self.use_fft:
+            z = torch.complex(x[:, 0], x[:, 1])
+            bins = torch.fft.fftshift(torch.fft.fft(z, n=128, norm="ortho"), dim=-1)
+            spectrum = nn.functional.layer_norm(torch.log1p(bins.abs()), (128,))
+            # Keep auxiliary gradients out of the modulation backbone in this ablation.
+            shared = torch.cat((shared.detach(), self.spectrum(spectrum)), dim=1)
         if self.use_anomaly:
             outputs = {
                 "mod_logits": logits,
@@ -144,6 +161,9 @@ class MultiTaskCNN(nn.Module):
     def get_config(self):
         """Return the constructor options needed to recreate this model."""
         return {
+            "use_fft": self.use_fft,
+            "residual": self.residual,
+            "cfo_compensate": self.cfo_compensate,
             "n_mod": self.n_mod,
             "use_snr": self.use_snr,
             "widths": list(self.widths),

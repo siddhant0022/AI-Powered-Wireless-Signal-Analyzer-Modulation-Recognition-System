@@ -1,0 +1,42 @@
+{
+  "all": [
+    "all/s2026/snr1.0_anom1.0",
+    "all/s2027/snr1.0_anom1.0",
+    "all/s2028/snr1.0_anom1.0"
+  ],
+  "sim_snr": [
+    "sim_snr/s2026",
+    "sim_snr/s2027",
+    "sim_snr/s2028"
+  ],
+  "radio_snr": [
+    "radio_snr/s2026",
+    "radio_snr/s2027",
+    "radio_snr/s2028"
+  ],
+  "mixed": [
+    "mixed/s2026",
+    "mixed/s2027",
+    "mixed/s2028"
+  ],
+  "mod_only": [
+    "mod_only/s2026",
+    "mod_only/s2027",
+    "mod_only/s2028"
+  ],
+  "plain": [
+    "plain/s2026",
+    "plain/s2027",
+    "plain/s2028"
+  ],
+  "fft_toggle": [
+    "fft_toggle/s2026",
+    "fft_toggle/s2027",
+    "fft_toggle/s2028"
+  ],
+  "cfo_toggle": [
+    "cfo_toggle/s2026",
+    "cfo_toggle/s2027",
+    "cfo_toggle/s2028"
+  ]
+}

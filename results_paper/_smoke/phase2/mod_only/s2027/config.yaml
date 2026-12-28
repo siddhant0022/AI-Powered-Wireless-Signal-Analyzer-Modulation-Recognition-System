@@ -1,0 +1,38 @@
+{
+  "seed": 2027,
+  "epochs": 2,
+  "device": "cpu",
+  "dataset": "simulated",
+  "use_snr": false,
+  "use_anomaly": false,
+  "lambda_snr": 1.0,
+  "lambda_anom": 1.0,
+  "lambda_type": 1.0,
+  "snr_loss_beta": 1.0,
+  "residual": true,
+  "use_fft": false,
+  "cfo_compensate": false,
+  "smoke": true,
+  "model": {
+    "use_fft": false,
+    "residual": true,
+    "cfo_compensate": false,
+    "n_mod": 11,
+    "use_snr": false,
+    "widths": [
+      32,
+      64,
+      128
+    ],
+    "dropout": 0.3,
+    "snr_loss_beta": 1.0,
+    "use_anomaly": false,
+    "use_anomaly_type": false
+  },
+  "batch_size": 256,
+  "optimizer": "Adam",
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "train_frames": 433,
+  "selection": "accuracy - 0.025 * mae_db + f1 (absent terms zero)"
+}

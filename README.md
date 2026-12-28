@@ -22,7 +22,7 @@ The default Stage A task classifies 128 complex samples into 11 modulations. Joi
 
 The reported **2.90 dB SNR MAE** and **0.936 anomaly ROC-AUC** also lack full-run evidence here. The [three-epoch anomaly check](results/smoke_all/eval_anomaly/eval_anomaly.md) recorded 0.8699 ROC-AUC. Smoke runs establish that the software runs. They cannot substantiate the reported means or standard deviations.
 
-Earlier weight comparisons used test metrics. Treat the results as exploratory. Select weights, thresholds and calibration on validation only, freeze the configuration and evaluate each selected checkpoint once. The existing paper runner repeats some test predictions. See the [script audit](paper/AUDIT.md) before using historical recipes. The three root PDFs are historical snapshots. This section supersedes their project status.
+Earlier weight comparisons used test metrics. Treat the results as exploratory. Select weights, thresholds and calibration on validation only, freeze the configuration and evaluate each selected checkpoint once. The [Phase 2 runner](paper/README.md) selects on validation and shares one frozen prediction pass per checkpoint and target across all requested tables. See the [script audit](paper/AUDIT.md) before using historical recipes. The three root PDFs are historical snapshots. This section supersedes their project status.
 
 ## Simple overview
 
@@ -264,17 +264,18 @@ Build the standard archive on a fresh clone. NPZ datasets and PT checkpoints are
 
 ```bash
 bash reproduce.sh validate
-bash reproduce.sh smoke  # optional two CPU epochs on the full simulated training split
+# After importing RadioML, run the three-seed CPU check.
+bash reproduce.sh smoke --epochs 2 --seeds 2026 2027 2028
 ```
 
-On Kaggle, enable a T4 or P100, install requirements in the project directory and mount the standard archive as `/kaggle/input/my-datasets/signal_dataset.npz`.
+On Kaggle, enable a T4 or P100, install requirements in the project directory and mount both `signal_dataset.npz` and `radioml_2016a.npz` under `/kaggle/input/my-datasets/`.
 
 ```bash
 python -m pip install -r requirements.txt
-DATA_DIR=/kaggle/input/my-datasets bash reproduce.sh kaggle
+DATA_DIR=/kaggle/input/my-datasets bash reproduce.sh kaggle --epochs 60 --seeds 2026 2027 2028
 ```
 
-This trains all simulated tasks for 60 epochs per seed (2026â€“2028) with trainer defaults. It saves configs, epoch histories and checkpoints under `/kaggle/working/results_paper`. It performs no final model evaluation. These commands exercise the current trainer and cannot recover missing historical runs. Set `OUT_DIR` to a fresh location for repeats or `PYTHON_BIN` to select an interpreter.
+The [E1–E6 suite](paper/README.md) compares simulated, RadioML and mixed training, blind CFO correction, spectral features and task ablations. The smoke mode samples 512 training rows per source and retains full validation and test splits. The full GPU study fits 57 models across three seeds, including a 12-pair validation sweep. See `results_paper/_smoke/phase2/` locally or `/kaggle/working/results_paper/phase2/` on Kaggle. Each study requires a fresh output root. Set `OUT_DIR` to change it and `PYTHON_BIN` to select the interpreter. Use `--validation-only` to stop before test evaluation.
 
 PowerShell alternative for dataset generation and plots on a fresh clone:
 
@@ -286,7 +287,7 @@ python dataset_loader.py
 
 `validate_and_plot.py` writes validation statistics and plots. `dataset_loader.py` prints split and anomaly counts.
 
-The Phase 1 audit passed all 46 tests and 12 simulated dataset checks with RadioML and scikit-learn available. Run the tests with:
+The Phase 1 audit passed 12 dataset checks. Phase 2 adds regression tests for frozen evaluation, validation-only selection, spectral features and blind CFO correction. Run the tests with:
 
 ```powershell
 pytest -q
@@ -361,7 +362,11 @@ python compare_datasets.py
 
 This writes `data/comparison.json` and refreshes plots in `plots/`.
 
-## Train Stage A
+## Standalone training and historical evaluation
+
+Use the [paper suite](paper/README.md) for research comparisons. The standalone commands below retain the historical post-training Stage A evaluation. Keep them separate from the frozen paper workflow. Optional `--cfo-compensate`, `--use-fft` and `--plain` settings are stored in new checkpoints.
+
+### Train Stage A
 
 The trainer defaults to the converted RadioML dataset.
 
@@ -546,4 +551,4 @@ Yes. CPU is supported and is used automatically if CUDA is unavailable.
 
 ## Limitations
 
-The simulator approximates analog messages and propagation. RadioML measures a separate distribution. Below 0 dB the recorded simulated Stage A run achieves only 33.00% accuracy. Blind CFO compensation, calibrated review decisions, multi-window evaluation, cross-source experiments, the rule engine, API and dashboard remain future work. No accepted-frame accuracy target has been demonstrated.
+The simulator approximates analog messages and propagation. RadioML measures a separate distribution. Below 0 dB the recorded simulated Stage A run achieves only 33.00% accuracy. Blind CFO correction depends on a usable fourth-power spectral peak. The cross-source and ablation runners require full-scale measurements before claiming improvement. Calibration, multi-window evaluation, the rule engine, API and dashboard remain future work. No accepted-frame accuracy target has been demonstrated.

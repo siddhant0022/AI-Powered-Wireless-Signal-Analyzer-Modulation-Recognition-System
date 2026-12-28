@@ -506,6 +506,15 @@ def _save_checkpoint(path, payload):
     os.replace(temporary_path, path)
 
 
+def _validate_resume(checkpoint, training_config, model_config):
+    flags = {"use_fft": False, "residual": True, "cfo_compensate": False}
+    if checkpoint.get("training_config") != training_config or any(
+        checkpoint.get("config", {}).get(k, default) != model_config[k]
+        for k, default in flags.items()
+    ):
+        raise ValueError("Resume configuration does not match the saved run")
+
+
 def train(args):
     if args.use_anomaly:
         return train_anomaly(args)
@@ -554,6 +563,7 @@ def train(args):
     )
 
     model = MultiTaskCNN(
+        use_fft=args.use_fft, residual=not args.plain, cfo_compensate=args.cfo_compensate,
         use_snr=args.use_snr, snr_loss_beta=args.snr_loss_beta
     ).to(device)
     model_config = model.get_config()
@@ -579,8 +589,7 @@ def train(args):
 
     if args.resume and os.path.isfile(last_path):
         loaded_model, checkpoint = load_model_checkpoint(last_path, map_location="cpu")
-        if checkpoint.get("training_config") != training_config:
-            raise ValueError("Resume configuration does not match the saved run")
+        _validate_resume(checkpoint, training_config, model_config)
         if not all(key in checkpoint for key in (
             "optimizer_state_dict", "scheduler_state_dict", "rng_states", "epoch",
         )):
@@ -749,6 +758,7 @@ def train_anomaly(args):
         splits["val"], args.batch_size, shuffle=False, device=device
     )
     model = MultiTaskCNN(
+        use_fft=args.use_fft, residual=not args.plain, cfo_compensate=args.cfo_compensate,
         use_snr=True,
         use_anomaly=True,
         use_anomaly_type=args.use_anomaly_type,
@@ -796,8 +806,7 @@ def train_anomaly(args):
 
     if args.resume and os.path.isfile(last_path):
         loaded_model, checkpoint = load_model_checkpoint(last_path, map_location="cpu")
-        if checkpoint.get("training_config") != training_config:
-            raise ValueError("Resume configuration does not match the saved run")
+        _validate_resume(checkpoint, training_config, model_config)
         if not all(key in checkpoint for key in (
             "optimizer_state_dict", "scheduler_state_dict", "rng_states", "epoch",
         )):
@@ -910,6 +919,9 @@ def main(argv=None):
     parser.add_argument("--dataset", choices=("simulated", "radioml"), default="radioml")
     parser.add_argument("--data", help="optional explicit dataset NPZ path")
     parser.add_argument("--use-snr", action="store_true")
+    parser.add_argument("--use-fft", action="store_true")
+    parser.add_argument("--cfo-compensate", action="store_true")
+    parser.add_argument("--plain", action="store_true", help="disable residual shortcuts")
     parser.add_argument("--use-anomaly", action="store_true")
     parser.add_argument("--use-anomaly-type", action="store_true")
     parser.add_argument("--holdout-anomaly-type", choices=ANOMALY_TYPES[1:])

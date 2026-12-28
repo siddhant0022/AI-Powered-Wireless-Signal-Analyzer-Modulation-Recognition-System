@@ -1,161 +1,65 @@
-# Paper baselines
+# Paper experiments
 
-## Scope of the existing recipes
+Run from the project root after installing `requirements.txt`. Both archives must be in `DATA_DIR` for the full suite. Use the original standard-CFO `signal_dataset.npz` and the converted `radioml_2016a.npz`. The converter uses the simulator's class IDs, regardless of the key order in the source pickle.
 
-The reported simulated three-seed means are 59.31% for modulation only and 54.97% for all tasks. Full run artifacts are absent. See the [audit](AUDIT.md) for evidence and test-set limitations.
-
-The commands below document legacy behavior. Each candidate receives test metrics, so using the sweep to select weights leaks test information. Stage A also evaluates during training completion and again in the wrapper, which can score a saved peak-accuracy checkpoint. Use [reproduce.sh](../reproduce.sh) for validation and training without model testing. The legacy wrapper fixes full runs at 100 epochs maximum and smoke runs at one epoch.
-
-## Components
-
-- `run_experiment.py` — Task 1 and Task 2 runner. Training is delegated to the
-  existing `train.py`; test metrics use the existing SNR/anomaly evaluation
-  helpers.
-- `run_all.sh` — launches runs in the required order, each in a fresh Python
-  subprocess, with task/seed subset selection.
-- `make_tables.py` — `load_metrics(path)` normalizes schema-v1/v2 metric JSON
-  for future table generation.
-- `tests/test_run_experiment.py` — tests smoke-data selection, completion
-  skipping, rejection of incomplete runs, task weights, and anomaly smoke data.
-- `tests/test_make_tables.py` — tests metrics schema normalization.
-- `tests/test_radioml_split.py` — checks RadioML split counts and verifies the
-  training and evaluation loaders read the same stored split IDs.
-
-## Task 1: modulation-only
-
-Run one full experiment. The default data and output folders are repo-relative;
-the explicit paths below can also point to Kaggle locations:
-
-```powershell
-python paper/run_experiment.py --task mod_only --dataset simulated --seed 2026 --data-dir data --out-dir results_paper
-```
-
-For RadioML, replace `simulated` with `radioml`. The full recipe is explicitly
-set to 100 epochs maximum and patience 15, with Adam (`lr=1e-3`,
-`weight_decay=1e-4`), batch size 256, the existing scheduler, and existing
-random-phase augmentation. The device is selected automatically.
-
-Run every configured task and seed:
+## Entry points
 
 ```bash
-bash paper/run_all.sh
+# Local CPU verification. The validation and test splits retain their full sizes.
+bash reproduce.sh smoke --seeds 2026 2027 2028 --epochs 2
+
+# Kaggle T4 or P100. Run inside a writable working copy.
+DATA_DIR=/kaggle/input/my-datasets bash reproduce.sh kaggle --seeds 2026 2027 2028 --epochs 60
+
+# Only simulated experiments, with a fresh output directory.
+python -m paper.suite --experiments E1 E5 E6 --epochs 2 --smoke --seeds 2026 --out-dir results_paper/_smoke/sim_check
+
+# End after validation, with no test inference.
+python -m paper.suite --experiments E1 --validation-only --seeds 2026 2027 2028 --epochs 60 --out-dir results_paper/selection_only
 ```
 
-Select a subset of tasks/seeds and paths:
+The smoke and Kaggle defaults write to `results_paper/_smoke/phase2` and `/kaggle/working/results_paper/phase2` respectively. Use `PYTHON_BIN` to select the interpreter. The runner refuses to overwrite an existing output root. Use a fresh `OUT_DIR` for a distinct planned study. Do not rerun a frozen checkpoint to recreate figures.
+
+The smoke training sample is a fixed seed-2026 random sample of 512 training rows per source before eligibility filtering. Normal-only models exclude simulated anomalies. Full runs use all eligible training rows. Every run uses Adam, batch size 256, learning rate 0.001, weight decay 0.0001, random phase augmentation and the specified epoch count. The full default study fits 57 models and evaluates 24 selected models across three seeds. Budget GPU time accordingly. A two-epoch smoke run validates the pipeline only.
+
+## Experimental design
+
+| ID | Training and evaluation | Reused outputs |
+|---|---|---|
+| E1 | All heads, simulated | Per-SNR modulation accuracy, 11-class confusion, MAE by tier, anomaly ROC-AUC and F1, per-type detection and 5-class confusion |
+| E2 | Modulation and SNR on RadioML | Within-source reference |
+| E3 | Simulated to RadioML and RadioML to simulated | Each model uses only its source for training and validation |
+| E4 | Both training sets concatenated after normal-frame filtering | Evaluate on each target and compare with the corresponding single-source runs |
+| E5 | Modulation only, modulation + SNR, all tasks, plain CNN, FFT toggle and CFO toggle | Seed-paired changes in percentage points |
+| E6 | Raw and compensated all-task pipelines | AWGN versus three-tap Rayleigh and five bins of true absolute CFO on the same standard simulated rows |
+
+E3 and E4 reuse the same single-source checkpoints. E4 uses the union of both validation splits and the natural source frequencies. No RadioML fault labels are inferred. The plain model removes residual additions with depth and widths fixed. Default E5 and E6 contrasts share the all-task reference, loss weights and split. Each CFO condition trains and evaluates with its own preprocessing, so the comparison measures the complete pipeline change.
+
+## Validation and frozen evaluation
+
+1. The runner checks split sizes and records archive SHA-256 values. The fitting function receives training and validation arrays only. NPZ decompression can read an entire array internally. Only rows selected by the stored training and validation IDs enter development. Simulated validation has 7,741 rows and RadioML validation has 33,000.
+2. Validation chooses the binary threshold maximizing F1 at each epoch. Ties favor the highest threshold. The epoch score is `modulation_accuracy - 0.025 * snr_mae_db + anomaly_f1`, omitting absent terms. The earliest maximum wins. Regression and modulation losses and metrics use normal frames. Binary detection uses all simulated frames. Type classification uses true anomalies, including missed detections.
+3. E1, E5 and E6 share the all-task sweep. Cross the SNR weights 0.1, 0.25, 0.5, 1.0 with binary anomaly weights 0.25, 0.5, 1.0. Type weight and SmoothL1 beta are 1. Average the best validation scores across paired seeds. Ties favor grid order. Use the chosen pair for all all-task ablations. The two-head reference uses fixed SNR weight 1. Use `--no-sweep` for a prespecified all-task pair of 1 and 0.5.
+4. All selected checkpoints are frozen before any test split is requested. The evaluator checks the digest, epoch and threshold and exclusively creates `test_started.json` before prediction. Each checkpoint processes each declared target once in batches. All metrics reuse those predictions. A repeated or interrupted pass is blocked in that run directory. Cross-source models have one pass per distinct target.
+5. The simulated test set includes 7,659 rows, of which 6,600 are normal and 1,059 anomalous. RadioML has 33,000 test rows. No test score ranks models, adjusts thresholds or selects weights. Historical test exposure documented in the [Phase 1 audit](AUDIT.md) still limits independence. Report it when publishing and keep smoke results separate.
+
+## Signal processing
+
+`--cfo-compensate` enables a fourth-power FFT with 1,024 bins, quadratic interpolation and frequency de-rotation. The initial carrier phase remains unknown. The estimator assumes a fourth-power spectral line. Aliasing starts at ±0.125 cycles per sample and noise or unsupported modulations can yield a spurious peak. Accuracy gains are an empirical question.
+
+New simulator archives store a signed `cfo` vector. For older archives, E6 replays the seed-2026 generator in memory and checks I/Q and label alignment on the test rows before grouping results. A mismatch aborts E6. Offsets never enter the model. The upper endpoint belongs to the last bin. The lower-CFO archive is a separate benchmark.
+
+`--use-fft` concatenates a learned projection of per-frame normalized, shifted 128-bin log magnitude with detached time features for the auxiliary heads. Modulation logits use the time branch alone. This variant combines spectral features and gradient isolation, so it cannot attribute gains solely to the FFT. The flags set the all-heads reference. E5 flips each flag independently, and E6 compares both CFO conditions. The default reference has both off.
+
+## Outputs and verification
+
+Each candidate saves `config.yaml` (JSON syntax, valid YAML 1.2), `history.csv`, `val_metrics.json` and `best_model.pt`. Selected folders also contain `frozen.json`, `test_started.json` and `test_metrics.json`, keyed by target. The root contains the experiment plan, `selection.json` for the grid, `selected.json`, `summary.json`, `summary.csv`, `tables.csv`, E5 paired contrasts and 300-DPI PNG figures. Means use equal seed weights. Standard deviations use the sample denominator n−1 and are empty for a single seed. Matrix rows represent true classes. Type order is tone, clipping, impulsive noise, OFDM, chirp. The ROC grid contains 201 uniformly spaced FPR values. AUC uses the original score ranking.
 
 ```bash
-bash paper/run_all.sh --tasks radioml_snr,sim_snr_only --seeds 2026,2027,2028 --data-dir /kaggle/input/my-datasets --out-dir /kaggle/working/results_paper
+python -m paper.report results_paper/_smoke/phase2
+python -m paper.verify results_paper/_smoke/phase2
 ```
 
-By default, tasks run in this order: `mod_only`, `radioml_snr`,
-`sim_snr_only`, `sim_snr_lambda_0p5`, `sim_snr_lambda_1`,
-`sim_snr_lambda_2`, `sim_all_tuned`. `mod_only` runs on both datasets; other
-tasks use their configured dataset. Each run is a new subprocess. For default
-seeds 2026/2027/2028, run folders are:
+The report command reads only stored metrics. Verification also checks checkpoint hashes and consistency between saved artifacts. The verifier cannot establish the history of an external dataset or prevent someone from deliberately copying weights to a new directory.
 
-```text
-mod_only_sim_s2026, mod_only_sim_s2027, mod_only_sim_s2028
-mod_only_radioml_s2026, mod_only_radioml_s2027, mod_only_radioml_s2028
-radioml_snr_s2026, radioml_snr_s2027, radioml_snr_s2028
-sim_snr_only_s2026, sim_snr_only_s2027, sim_snr_only_s2028
-sim_snr_lambda_0p5_s2026, sim_snr_lambda_0p5_s2027, sim_snr_lambda_0p5_s2028
-sim_snr_lambda_1_s2026, sim_snr_lambda_1_s2027, sim_snr_lambda_1_s2028
-sim_snr_lambda_2_s2026, sim_snr_lambda_2_s2027, sim_snr_lambda_2_s2028
-sim_all_tuned_s2026, sim_all_tuned_s2027, sim_all_tuned_s2028
-```
-
-Each run skips only when its metrics file exists, is marked completed, and
-matches task, dataset, and seed. This also supports existing schema-v1
-`mod_only` metrics without requiring newer configuration fields. Git accepts JSON, YAML, CSV and publication figures under `results_paper/`. NPZ and PT files stay local.
-
-Smoke tests always write to a unique folder under `results_paper/_smoke/`, run
-on CPU for one epoch, print `SMOKE`, and sample exactly 512 eligible training
-frames plus at most 512 eligible validation and test frames from the existing
-split assignments. They are never resume-skipped and are separate from paper
-metrics.
-
-```powershell
-python paper/run_experiment.py --task mod_only --dataset simulated --seed 2026 --smoke --data-dir data --out-dir results_paper
-python paper/run_experiment.py --task mod_only --dataset radioml --seed 2026 --smoke --data-dir data --out-dir results_paper
-```
-
-## Data and split details
-
-The RadioML archive is `data/radioml_2016a.npz`, created by
-`import_radioml.py`; it stores split IDs 0/1/2 for train/validation/test and
-has 154,000/33,000/33,000 frames. `train.load_training_splits` and
-`train.load_test_split` use those stored IDs. Evaluation through
-`dataset_loader.load_dataset` reads the same archive and IDs. Stage A and
-`radioml_snr` use this same loader code path; the existing checkout has a
-RadioML Stage A result but no saved `radioml_snr` run to inspect independently.
-The split test checks the archive counts and exact arrays returned by the
-training and evaluation loaders.
-
-`train.py` accepts a custom dataset file through `--data` and a custom output
-directory through `--out-dir`. The data loader accepts `path=...`; its default
-is repo-relative `data/`. The `import_radioml.py` converter writes to that
-repository `data/` directory, so externally stored Kaggle archives should be
-passed through `--data-dir`.
-
-The saved history includes per-epoch validation accuracy. The existing trainer
-retains `best.pt` (minimum validation loss) and `last.pt` (final epoch), not a
-checkpoint at every accuracy peak. The wrapper records the peak epoch and its
-test accuracy only if that epoch matches a saved checkpoint.
-
-## Task 2: multi-task runs
-
-For joint tasks, the trainer has no command-line option for choosing a checkpoint selection
-criterion. Its SNR-head-only score is hardcoded as
-`val_mod_acc - 0.5 * val_snr_mae_db / 20`; the anomaly-head score adds
-`val_anomaly_f1` (at threshold 0.5). The wrapper records the rule, best epoch,
-and best score. It also records the highest validation modulation-accuracy
-epoch and whether it is `best.pt`; it does not evaluate a non-best checkpoint
-on the test set.
-
-Experiment configurations:
-
-- `radioml_snr`: RadioML modulation + SNR, legacy `lambda_snr=5`,
-  `beta=0.1`.
-- `sim_snr_only` (A): simulated modulation + SNR, `lambda_snr=5`, `beta=0.1`.
-- `sim_snr_lambda_0p5`, `sim_snr_lambda_1`, `sim_snr_lambda_2` (C): simulated
-  SNR-head-only sweep at `lambda_snr=0.5/1/2`, each with `beta=0.1`.
-- `sim_all_tuned` (B): simulated modulation + SNR + anomaly + anomaly-type,
-  `lambda_snr=5`, `beta=0.1`; anomaly/type loss weights retain trainer defaults
-  `lambda_anom=0.5` and `lambda_type=1`.
-
-Run one full experiment:
-
-```powershell
-python paper/run_experiment.py --task radioml_snr --dataset radioml --seed 2026 --data-dir data --out-dir results_paper
-python paper/run_experiment.py --task sim_snr_only --dataset simulated --seed 2026 --data-dir data --out-dir results_paper
-python paper/run_experiment.py --task sim_all_tuned --dataset simulated --seed 2026 --data-dir data --out-dir results_paper
-python paper/run_experiment.py --task sim_snr_lambda_0p5 --dataset simulated --seed 2026 --data-dir data --out-dir results_paper
-```
-
-All full runs use seeds 2026, 2027, and 2028, max 100 epochs and patience 15. `run_all.sh` runs
-the six Task 1 experiments first, then `radioml_snr`, A, the three C sweep
-values, and B. Every run is a new process; completed runs are skipped only if
-their `metrics.json` contains `"completed": true`.
-
-Smoke tests (CPU, one epoch) for A, B, and each C sweep value:
-
-```powershell
-python paper/run_experiment.py --task sim_snr_only --dataset simulated --seed 2026 --smoke --data-dir data --out-dir results_paper
-python paper/run_experiment.py --task sim_all_tuned --dataset simulated --seed 2026 --smoke --data-dir data --out-dir results_paper
-python paper/run_experiment.py --task sim_snr_lambda_0p5 --dataset simulated --seed 2026 --smoke --data-dir data --out-dir results_paper
-python paper/run_experiment.py --task sim_snr_lambda_1 --dataset simulated --seed 2026 --smoke --data-dir data --out-dir results_paper
-python paper/run_experiment.py --task sim_snr_lambda_2 --dataset simulated --seed 2026 --smoke --data-dir data --out-dir results_paper
-python paper/run_experiment.py --task radioml_snr --dataset radioml --seed 2026 --smoke --data-dir data --out-dir results_paper
-```
-
-Metrics are calculated from the selected `best.pt` checkpoint. SNR, quality,
-and modulation statistics use `evaluate_snr._compute_metrics`. For B, anomaly
-thresholds are selected on validation by the existing max-F1 helper, then
-`evaluate_anomaly._compute_test_metrics` evaluates the held-out test split.
-No existing evaluator or trainer source is modified.
-
-Metrics schema v2 adds `schema_version`, uses `task` exactly as supplied on the
-command line, and stores checkpoint selection and validation-accuracy peak
-information. `make_tables.load_metrics(path)` normalizes v1 metrics
-(`checkpoint_selection_rule` and `validation_accuracy_max`) to the v2 field
-layout.
+The older `paper/run_experiment.py` and `paper/run_all.sh` presets now produce validation-only records. Their historical task names and legacy completion checks remain for compatibility. Use `python -m paper.suite` for E1–E6. The standalone `train.py` Stage A path keeps its original post-training test evaluation for existing callers. The paper runner never invokes that path.

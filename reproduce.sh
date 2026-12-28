@@ -29,29 +29,14 @@ with tempfile.TemporaryDirectory() as tmp:
 PY
     ;;
   smoke|kaggle)
-    data="${DATA_DIR:-data}/signal_dataset.npz"
-    [[ -f "$data" ]] || { echo "Missing $data" >&2; exit 1; }
-    if [[ "$1" == smoke ]]; then
-      device=cpu
-      epochs=2
-      seeds=(2026)
-      out="${OUT_DIR:-results_paper/_smoke}"
+    mode="$1"
+    shift
+    if [[ "$mode" == smoke ]]; then
+      defaults=(--device cpu --epochs 2 --smoke --out-dir "${OUT_DIR:-results_paper/_smoke/phase2}")
     else
-      device=cuda
-      epochs=60
-      seeds=(2026 2027 2028)
-      out="${OUT_DIR:-/kaggle/working/results_paper}"
-      "$py" -c 'import torch; print(torch.cuda.get_device_name(0))'
+      defaults=(--device cuda --epochs 60 --out-dir "${OUT_DIR:-/kaggle/working/results_paper/phase2}")
     fi
-    for seed in "${seeds[@]}"; do
-      name="sim_all_${epochs}e_s${seed}"
-      [[ ! -e "$out/$name" ]] || { echo "Choose a fresh OUT_DIR for $name" >&2; exit 1; }
-      "$py" train.py --dataset simulated --data "$data" --device "$device" \
-        --use-snr --use-anomaly --use-anomaly-type --seed "$seed" \
-        --lambda-snr 1 --lambda-anom 0.5 --lambda-type 1 --snr-loss-beta 1 \
-        --epochs "$epochs" --batch-size 256 --lr 0.001 --wd 0.0001 \
-        --out-dir "$out" --run-name "$name"
-    done
+    "$py" -m paper.suite "${defaults[@]}" --data-dir "${DATA_DIR:-data}" "$@"
     ;;
   *) echo "Usage: bash reproduce.sh [validate|smoke|kaggle]" >&2; exit 2 ;;
 esac

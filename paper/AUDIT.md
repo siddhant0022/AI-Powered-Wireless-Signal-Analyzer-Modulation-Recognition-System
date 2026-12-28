@@ -1,5 +1,7 @@
 # Phase 1 research and software audit
 
+Historical snapshot before Phase 2. See the [current protocol](README.md) for the revised runner and evaluation rules.
+
 At revision `1a06ebb` the initial working tree was clean. The preceding commits were `da913ce` (prediction device), `b562805` (smoke artifacts), `fe8b19f` (pre-Kaggle checks) and `236cc2d` (anomaly evaluation). This inventory covers project scripts, excluding environments, caches and generated outputs.
 
 ## What the evidence supports

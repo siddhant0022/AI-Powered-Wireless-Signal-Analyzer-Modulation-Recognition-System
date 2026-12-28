@@ -20,23 +20,23 @@ import simulator as sim
 OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
 
-def make_normal_frame(mod, snr, channel, rng, cfo_max=0.01):
+def make_normal_frame(mod, snr, channel, rng, cfo_max=0.01, offsets=None):
     x = sim.GENERATORS[mod](rng)
-    x = sim.apply_channel(x, channel, rng, cfo_max=cfo_max)
+    x = sim.apply_channel(x, channel, rng, cfo_max=cfo_max, offsets=offsets)
     return sim.add_awgn(x, snr, rng)
 
 
-def make_anomaly_frame(atype, rng, cfo_max=0.01):
+def make_anomaly_frame(atype, rng, cfo_max=0.01, offsets=None):
     """Return (complex frame, base_modulation or 'UNKNOWN', snr_db, channel)."""
     snr = int(rng.choice(sim.SNR_LIST))
     channel = str(rng.choice(sim.CHANNELS))
     if atype in ("unknown_ofdm", "unknown_chirp"):
         x = sim.gen_ofdm(rng) if atype == "unknown_ofdm" else sim.gen_chirp(rng)
-        x = sim.apply_channel(x, channel, rng, cfo_max=cfo_max)
+        x = sim.apply_channel(x, channel, rng, cfo_max=cfo_max, offsets=offsets)
         return sim.add_awgn(x, snr, rng), "UNKNOWN", snr, channel
     mod = str(rng.choice(sim.MODULATIONS))
     x = sim.apply_channel(
-        sim.GENERATORS[mod](rng), channel, rng, cfo_max=cfo_max
+        sim.GENERATORS[mod](rng), channel, rng, cfo_max=cfo_max, offsets=offsets
     )
     x = sim.add_awgn(x, snr, rng)
     inject = {"jamming_tone": sim.inject_jamming_tone,
@@ -74,21 +74,9 @@ def stratified_split(strata, rng, fr=(0.70, 0.15, 0.15)):
     return split
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--per-cell", type=int, default=100,
-                    help="frames per (modulation, SNR, channel) cell  [default 100]")
-    ap.add_argument("--anomalies-per-type", type=int, default=1500)
-    ap.add_argument("--seed", type=int, default=2026)
-    ap.add_argument("--cfo-max", type=float, default=0.01,
-                    help="maximum absolute carrier-frequency offset as a fraction "
-                         "of the sample rate [default 0.01]")
-    args = ap.parse_args()
-    if not np.isfinite(args.cfo_max) or not 0 <= args.cfo_max <= 0.5:
-        ap.error("--cfo-max must be between 0 and 0.5")
-
+def generate(args):
     rng = np.random.default_rng(args.seed)
-    t0 = time.time()
+    offsets = []
     X, mod_id, snr, chan, anom = [], [], [], [], []
 
     # 1. SIMULATE normal signals ------------------------------------------------
@@ -97,7 +85,7 @@ def main():
             for s in sim.SNR_LIST:
                 for _ in range(args.per_cell):
                     X.append(to_iq(make_normal_frame(
-                        mod, s, ch, rng, cfo_max=args.cfo_max
+                        mod, s, ch, rng, cfo_max=args.cfo_max, offsets=offsets
                     )))
                     mod_id.append(sim.MOD_ID[mod]); snr.append(s)
                     chan.append(sim.CHAN_ID[ch]); anom.append(0)
@@ -107,7 +95,7 @@ def main():
     for atype in sim.ANOMALY_TYPES[1:]:
         for _ in range(args.anomalies_per_type):
             x, base, s, ch = make_anomaly_frame(
-                atype, rng, cfo_max=args.cfo_max
+                atype, rng, cfo_max=args.cfo_max, offsets=offsets
             )
             X.append(to_iq(x))
             mod_id.append(-1 if base == "UNKNOWN" else sim.MOD_ID[base])
@@ -139,6 +127,29 @@ def main():
     X, mod_id, snr, chan, anom, is_anom, quality, split = [
         a[perm] for a in (X, mod_id, snr, chan, anom, is_anom, quality, split)]
 
+    return dict(X=X, mod=mod_id, snr=snr, channel=chan, anomaly=is_anom,
+                anomaly_type=anom, quality=quality, split=split,
+                cfo=np.asarray(offsets)[keep][perm]), log
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--per-cell", type=int, default=100,
+                    help="frames per (modulation, SNR, channel) cell  [default 100]")
+    ap.add_argument("--anomalies-per-type", type=int, default=1500)
+    ap.add_argument("--seed", type=int, default=2026)
+    ap.add_argument("--cfo-max", type=float, default=0.01,
+                    help="maximum absolute carrier-frequency offset as a fraction "
+                         "of the sample rate [default 0.01]")
+    args = ap.parse_args()
+    if not np.isfinite(args.cfo_max) or not 0 <= args.cfo_max <= 0.5:
+        ap.error("--cfo-max must be between 0 and 0.5")
+
+    t0 = time.time()
+    archive, log = generate(args)
+    X, mod_id, snr, chan, anom, is_anom, quality, split = [
+        archive[k] for k in ("X", "mod", "snr", "channel", "anomaly_type", "anomaly", "quality", "split")
+    ]
     # 5. SAVE ---------------------------------------------------------------------
     os.makedirs(OUT_DIR, exist_ok=True)
     if args.cfo_max == 0.01:
@@ -151,8 +162,7 @@ def main():
         labels_name = f"{output_stem}_labels.csv"
         info_name = f"{output_stem}_info.json"
     np.savez_compressed(os.path.join(OUT_DIR, f"{output_stem}.npz"),
-                        X=X, mod=mod_id, snr=snr, channel=chan, anomaly=is_anom,
-                        anomaly_type=anom, quality=quality, split=split)
+                        **archive)
 
     with open(os.path.join(OUT_DIR, labels_name), "w", newline="") as f:
         w = csv.writer(f)

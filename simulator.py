@@ -188,7 +188,7 @@ def _unit_power(x):
     return x / (np.sqrt(np.mean(np.abs(x) ** 2)) + 1e-12)
 
 
-def apply_channel(x, channel, rng, cfo_max=0.01):
+def apply_channel(x, channel, rng, cfo_max=0.01, *, offsets=None):
     """
     awgn   : random carrier-frequency offset in [-cfo_max, cfo_max] + phase offset.
     fading : plus 3-tap Rayleigh multipath with exponential power-delay profile.
@@ -197,6 +197,8 @@ def apply_channel(x, channel, rng, cfo_max=0.01):
     """
     t = np.arange(len(x))
     cfo = rng.uniform(-cfo_max, cfo_max)
+    if offsets is not None:
+        offsets.append(cfo)
     x = x * np.exp(1j * (2 * np.pi * cfo * t + rng.uniform(0, 2 * np.pi)))
     if channel == "fading":
         pdp = np.exp(-np.arange(3) / 1.0)
