@@ -19,3 +19,5 @@ __pycache__/
 !/results_paper/**/*.eps
 !/results_paper/**/*.tif
 !/results_paper/**/*.tiff
+web/node_modules/
+web/dist/

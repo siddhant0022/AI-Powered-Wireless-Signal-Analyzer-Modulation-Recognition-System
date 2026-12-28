@@ -1,0 +1,12 @@
+{
+  "split": "val",
+  "percentile": 99,
+  "validation_frames": 7741,
+  "normal_frames": 6600,
+  "thresholds": {
+    "papr_f": 97.41935455067735,
+    "kurtosis": 2.7864996869498526,
+    "clipping_ratio": 0.015625
+  },
+  "archive_sha256": "8c2db3fe73a3ee78ee221e69289aa1718e27cb22b1f1335a0a3053cc404e1143"
+}

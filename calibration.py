@@ -111,6 +111,10 @@ def sample_frames(model, frames, *, passes=20, seed=2026, batch_size=256):
     return {k: torch.cat([b[k] for b in batches]).cpu().numpy() for k in batches[0]}
 
 
+def snr_confidence(sigma_db, alpha_s):
+    return 1. / (1. + sigma_db / alpha_s)
+
+
 def summarize_draws(samples, temperature, alpha_s):
     """Average probabilities, not logits. alpha_s and population sigma are in dB."""
     if not np.isfinite([temperature, alpha_s]).all() or min(temperature, alpha_s) <= 0:
@@ -119,7 +123,7 @@ def summarize_draws(samples, temperature, alpha_s):
     snr = samples["snr_db"].astype(float)
     sigma = snr.std(1, ddof=0)
     c_mod = p.max(1)
-    c_snr = 1. / (1. + sigma / alpha_s)
+    c_snr = snr_confidence(sigma, alpha_s)
     return dict(probabilities=p, modulation=p.argmax(1), snr_mean_db=snr.mean(1),
                 snr_std_db=sigma, c_mod=c_mod, c_snr=c_snr, confidence=c_mod*c_snr,
                 anomaly_probability=samples["anomaly"], type_probabilities=samples["type_probs"])
@@ -163,9 +167,9 @@ def aggregate_windows(probabilities, snr_db, window_size):
     """Average non-overlapping consecutive groups within a single recording."""
     p = np.asarray(probabilities, dtype=float)
     s = np.asarray(snr_db, dtype=float)
-    if (window_size not in WINDOWS or p.ndim != 2 or not len(p) or len(p) % window_size
+    if (not isinstance(window_size, (int, np.integer)) or window_size < 1 or p.ndim != 2 or not len(p) or len(p) % window_size
             or s.shape != (len(p),) or not np.isfinite(p).all() or not np.isfinite(s).all()):
-        raise ValueError("Supply complete groups of 1, 4, 8 or 16 windows from one recording")
+        raise ValueError("Supply complete groups of consecutive windows from one recording")
     return (p.reshape(-1, window_size, p.shape[1]).mean(1),
             s.reshape(-1, window_size).mean(1))
 

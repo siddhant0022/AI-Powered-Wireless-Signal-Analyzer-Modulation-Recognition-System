@@ -10,6 +10,26 @@ It contains:
 - a PyTorch 1D convolutional neural network;
 - training, evaluation, visualization, comparison, and test scripts.
 
+## Run SignalScope locally
+
+Use Python 3.11+ and Node 22.12+ in the repository root. Activate the project virtual environment first. Start the API in one terminal.
+
+```bash
+python -m pip install -r requirements.txt
+uvicorn api.main:app --reload
+```
+
+Start the React dashboard in another terminal.
+
+```bash
+cd web
+npm install && npm run dev
+```
+
+Open [SignalScope](http://localhost:5173) or the [interactive API](http://127.0.0.1:8000/docs). Select a demo or upload a single I/Q recording. The [dashboard guide](web/README.md) explains checkpoint selection, calibration and signal checks. When the matching data and Phase 3 configuration are available, run `bash reproduce.sh checks` to compute diagnostic thresholds before starting the API. Run `python -m api.benchmark` for warm CPU latency.
+
+Check the model label before interpreting outputs. A fresh clone without local weights uses an initialized preview. The two-epoch smoke checkpoints failed the selective accuracy target. Use the plots for signal inspection and treat model predictions as experimental.
+
 ## Research status
 
 The default Stage A task classifies 128 complex samples into 11 modulations. Joint training and evaluation also work. The residual CNN in `model.py` is named `MultiTaskCNN`. Its anomaly outputs are a binary logit and an optional five-way type classifier. The six dataset labels include normal signals.
@@ -551,4 +571,4 @@ Yes. CPU is supported and is used automatically if CUDA is unavailable.
 
 ## Limitations
 
-The simulator approximates analog messages and propagation. RadioML measures a separate distribution. Below 0 dB the recorded simulated Stage A run achieves only 33.00% accuracy. Blind CFO correction depends on a usable fourth-power spectral peak. The cross-source and ablation runners require full-scale measurements before claiming improvement. The [calibration workflow](paper/README.md#phase-3-calibration) supports MC dropout and window aggregation. The rule engine, API and dashboard remain future work. No accepted-frame accuracy target has been demonstrated.
+The simulator approximates analog messages and propagation. RadioML measures a separate distribution. Below 0 dB the recorded simulated Stage A run achieves only 33.00% accuracy. Blind CFO correction depends on a usable fourth-power spectral peak. The cross-source and ablation runners require full-scale measurements before claiming improvement. The [calibration workflow](paper/README.md#phase-3-calibration) supports MC dropout and window aggregation. The API and dashboard expose rule-based assessments and flag smoke or uncalibrated models. No accepted-frame accuracy target has been demonstrated.

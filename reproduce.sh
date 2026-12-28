@@ -28,6 +28,10 @@ with tempfile.TemporaryDirectory() as tmp:
                    check=True)
 PY
     ;;
+  checks)
+    shift
+    "$py" checks.py --data-dir "${DATA_DIR:-data}" "$@"
+    ;;
   calibrate)
     shift
     "$py" -m paper.calibrate --data-dir "${DATA_DIR:-data}" "$@"
@@ -42,5 +46,5 @@ PY
     fi
     "$py" -m paper.suite "${defaults[@]}" --data-dir "${DATA_DIR:-data}" "$@"
     ;;
-  *) echo "Usage: bash reproduce.sh [validate|smoke|kaggle|calibrate]" >&2; exit 2 ;;
+  *) echo "Usage: bash reproduce.sh [validate|smoke|kaggle|calibrate|checks]" >&2; exit 2 ;;
 esac
