@@ -1,5 +1,7 @@
 # Simulated Stage A: original vs narrower CFO
 
+The narrower synthetic CFO range changes the training and test signals. This comparison provides no evidence of blind compensation on the standard ±1% benchmark.
+
 Both rows are computed from the saved best checkpoints and their own normal, known-modulation test split.
 
 ## Test accuracy by SNR

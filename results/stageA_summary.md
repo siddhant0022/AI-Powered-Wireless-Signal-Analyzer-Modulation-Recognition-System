@@ -1,5 +1,7 @@
 # Stage A results
 
+These are single modulation-only runs. The reported simulated three-seed means of 59.31% (modulation only) and 54.97% (all tasks) lack full per-seed records here. See the [audit](../paper/AUDIT.md).
+
 ## Test accuracy
 
 | Dataset | Overall test accuracy | SNR >= 10 dB | SNR < 0 dB | Test frames |

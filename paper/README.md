@@ -1,6 +1,12 @@
 # Paper baselines
 
-This folder is being built task by task. Current implementation:
+## Scope of the existing recipes
+
+The reported simulated three-seed means are 59.31% for modulation only and 54.97% for all tasks. Full run artifacts are absent. See the [audit](AUDIT.md) for evidence and test-set limitations.
+
+The commands below document legacy behavior. Each candidate receives test metrics, so using the sweep to select weights leaks test information. Stage A also evaluates during training completion and again in the wrapper, which can score a saved peak-accuracy checkpoint. Use [reproduce.sh](../reproduce.sh) for validation and training without model testing. The legacy wrapper fixes full runs at 100 epochs maximum and smoke runs at one epoch.
+
+## Components
 
 - `run_experiment.py` — Task 1 and Task 2 runner. Training is delegated to the
   existing `train.py`; test metrics use the existing SNR/anomaly evaluation
@@ -60,8 +66,7 @@ sim_all_tuned_s2026, sim_all_tuned_s2027, sim_all_tuned_s2028
 
 Each run skips only when its metrics file exists, is marked completed, and
 matches task, dataset, and seed. This also supports existing schema-v1
-`mod_only` metrics without requiring newer configuration fields. `results_paper/`
-is ignored by git.
+`mod_only` metrics without requiring newer configuration fields. Git accepts JSON, YAML, CSV and publication figures under `results_paper/`. NPZ and PT files stay local.
 
 Smoke tests always write to a unique folder under `results_paper/_smoke/`, run
 on CPU for one epoch, print `SMOKE`, and sample exactly 512 eligible training
@@ -99,7 +104,7 @@ test accuracy only if that epoch matches a saved checkpoint.
 
 ## Task 2: multi-task runs
 
-The trainer has no command-line option for choosing a checkpoint selection
+For joint tasks, the trainer has no command-line option for choosing a checkpoint selection
 criterion. Its SNR-head-only score is hardcoded as
 `val_mod_acc - 0.5 * val_snr_mae_db / 20`; the anomaly-head score adds
 `val_anomaly_f1` (at threshold 0.5). The wrapper records the rule, best epoch,
@@ -109,7 +114,7 @@ on the test set.
 
 Experiment configurations:
 
-- `radioml_snr`: RadioML modulation + SNR, tuned `lambda_snr=5`,
+- `radioml_snr`: RadioML modulation + SNR, legacy `lambda_snr=5`,
   `beta=0.1`.
 - `sim_snr_only` (A): simulated modulation + SNR, `lambda_snr=5`, `beta=0.1`.
 - `sim_snr_lambda_0p5`, `sim_snr_lambda_1`, `sim_snr_lambda_2` (C): simulated

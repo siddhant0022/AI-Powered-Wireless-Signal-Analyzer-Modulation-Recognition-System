@@ -1,5 +1,21 @@
 data/RML2016.10a_dict.pkl
-data/radioml_2016a.npz
+*.npz
+*.pt
+.venv/
+.pytest_cache/
+.pytest-work-*/
 __pycache__/
 *.pyc
-results_paper/
+# Re-open directories so Git can discover nested publication artifacts.
+/results_paper/**
+!/results_paper/**/
+!/results_paper/**/*.json
+!/results_paper/**/*.yaml
+!/results_paper/**/*.yml
+!/results_paper/**/*.csv
+!/results_paper/**/*.png
+!/results_paper/**/*.pdf
+!/results_paper/**/*.svg
+!/results_paper/**/*.eps
+!/results_paper/**/*.tif
+!/results_paper/**/*.tiff

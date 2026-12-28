@@ -1,0 +1,38 @@
+{
+  "dataset": "simulated",
+  "data": "results_paper\\_smoke\\sim_all_tuned_sim_s2026_20261128T063435239400Z_18952\\smoke_dataset.npz",
+  "use_snr": true,
+  "use_anomaly": true,
+  "use_anomaly_type": true,
+  "holdout_anomaly_type": null,
+  "lambda_snr": 5.0,
+  "lambda_anom": 0.5,
+  "lambda_type": 1.0,
+  "snr_loss_beta": 0.1,
+  "epochs": 1,
+  "batch_size": 256,
+  "lr": 0.001,
+  "wd": 0.0001,
+  "device": "cpu",
+  "run_name": "sim_all_tuned_sim_s2026_20261128T063435239400Z_18952",
+  "out_dir": "results_paper\\_smoke",
+  "patience": 15,
+  "resume": false,
+  "seed": 2026,
+  "data_path": "C:\\coding\\AI-Wireless-Signal_Analyzer\\AI-Powered-Wireless-Signal-Analyzer-Modulation-Recognition-System\\results_paper\\_smoke\\sim_all_tuned_sim_s2026_20261128T063435239400Z_18952\\smoke_dataset.npz",
+  "model": {
+    "n_mod": 11,
+    "use_snr": true,
+    "widths": [
+      32,
+      64,
+      128
+    ],
+    "dropout": 0.3,
+    "snr_loss_beta": 0.1,
+    "use_anomaly": true,
+    "use_anomaly_type": true
+  },
+  "anomaly_pos_weight": 1.0,
+  "checkpoint_selection": "val_mod_acc - 0.5 * val_snr_mae_db / 20 + val_anomaly_f1 (anomaly threshold=0.5)"
+}

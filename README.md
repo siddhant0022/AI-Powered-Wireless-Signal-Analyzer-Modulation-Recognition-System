@@ -1,6 +1,6 @@
 # AI-Powered Wireless Signal Analyzer
 
-This project analyzes short wireless I/Q signal frames and predicts their modulation type.
+This project analyzes short wireless I/Q signal frames for modulation recognition, SNR regression and detection of five simulated anomaly types.
 
 It contains:
 
@@ -10,7 +10,19 @@ It contains:
 - a PyTorch 1D convolutional neural network;
 - training, evaluation, visualization, comparison, and test scripts.
 
-The completed machine-learning stage is **Stage A: modulation recognition**. It classifies a 128-sample I/Q frame into one of 11 modulation classes.
+## Research status
+
+The default Stage A task classifies 128 complex samples into 11 modulations. Joint training and evaluation also work. The residual CNN in `model.py` is named `MultiTaskCNN`. Its anomaly outputs are a binary logit and an optional five-way type classifier. The six dataset labels include normal signals.
+
+| Evidence | Simulated modulation accuracy | Interpretation |
+|---|---:|---|
+| [Recorded Stage A run](results/simulated_stageA/summary.json) | 57.85% | 6,600 normal test frames |
+| Reported three-seed modulation-only mean | 59.31% | Per-seed artifacts missing |
+| Reported three-seed all-heads mean | 54.97% | 4.34 percentage points lower |
+
+The reported **2.90 dB SNR MAE** and **0.936 anomaly ROC-AUC** also lack full-run evidence here. The [three-epoch anomaly check](results/smoke_all/eval_anomaly/eval_anomaly.md) recorded 0.8699 ROC-AUC. Smoke runs establish that the software runs. They cannot substantiate the reported means or standard deviations.
+
+Earlier weight comparisons used test metrics. Treat the results as exploratory. Select weights, thresholds and calibration on validation only, freeze the configuration and evaluate each selected checkpoint once. The existing paper runner repeats some test predictions. See the [script audit](paper/AUDIT.md) before using historical recipes. The three root PDFs are historical snapshots. This section supersedes their project status.
 
 ## Simple overview
 
@@ -38,14 +50,7 @@ One of these 11 modulations:
 7. Tested a lower-carrier-frequency-offset experiment.
 8. Saved trained checkpoints, metrics, graphs, and reports.
 
-**What is not implemented yet?**
-
-Anomaly detection is prepared for future work. The default Stage A pipeline:
-
-- anomaly frames are excluded from modulation training;
-- only the 11-class modulation head is used.
-
-An optional joint modulation-and-SNR training mode is available with `--use-snr`.
+Stage A excludes anomalies. Use `--use-snr` for joint regression or `--use-anomaly --use-anomaly-type` for all simulated tasks.
 
 ## End-to-end workflow
 
@@ -76,7 +81,7 @@ Data checking
           v
 
 Training
-  - Load known, normal modulation frames
+  - Load normal frames for Stage A or include anomalies in anomaly mode
   - Apply random phase rotation
   - Train the CNN
   - Default Stage A: select by validation cross-entropy, then evaluate the test set
@@ -103,8 +108,8 @@ Results
 ├── dataset_loader.py            Simple interface for loading datasets
 ├── validate_and_plot.py         Validate data and create dataset plots
 ├── compare_datasets.py          Compare RadioML and simulated signals
-├── model.py                     1D CNN and optional SNR head
-├── train.py                     Train and evaluate Stage A
+├── model.py                     Residual CNN with optional SNR and anomaly outputs
+├── train.py                     Train Stage A or joint models
 ├── compare_results.py           Compare saved Stage A runs
 ├── analyze_extra.py             Create extra low-SNR and class reports
 ├── analyze_extra2.py            Create prediction-distribution reports
@@ -112,7 +117,7 @@ Results
 ├── tests/test_stageA.py         Model and split tests
 ├── data/                        Datasets, labels, metadata, and comparisons
 ├── plots/                       Dataset and signal-analysis graphs
-└── results/                     Checkpoints, metrics, reports, and graphs
+└── results/                     Metrics, reports, graphs and local checkpoints
 ```
 
 ## Dataset details
@@ -129,7 +134,7 @@ It contains:
 - 11 modulations;
 - 20 SNR levels from -20 dB through +18 dB;
 - AWGN and 3-tap Rayleigh fading channels;
-- a 70/15/15 train/validation/test split.
+- a stratified split with 36,100 train, 7,741 validation and 7,659 test frames (seed 2026).
 
 The normal frames are balanced across 11 modulations, 20 SNR values, and 2 channels.
 
@@ -248,23 +253,40 @@ If PowerShell does not allow environment activation, use the environment's inter
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe validate_and_plot.py
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
 The large RadioML source pickle and converted RadioML dataset are kept out of GitHub because each exceeds GitHub's regular-file size limit. They remain on the current machine. To create the simulated dataset, run `python build_dataset.py`. To use RadioML, place `RML2016.10a_dict.pkl` in `data/` and run the importer described below. Generated reports and results remain available in the repository.
 
 ## Quick start
 
-Check the included simulated dataset:
+Build the standard archive on a fresh clone. NPZ datasets and PT checkpoints are local files. The Bash validation command builds a missing archive automatically, checks the data without regenerating plots and runs pytest.
+
+```bash
+bash reproduce.sh validate
+bash reproduce.sh smoke  # optional two CPU epochs on the full simulated training split
+```
+
+On Kaggle, enable a T4 or P100, install requirements in the project directory and mount the standard archive as `/kaggle/input/my-datasets/signal_dataset.npz`.
+
+```bash
+python -m pip install -r requirements.txt
+DATA_DIR=/kaggle/input/my-datasets bash reproduce.sh kaggle
+```
+
+This trains all simulated tasks for 60 epochs per seed (2026–2028) with trainer defaults. It saves configs, epoch histories and checkpoints under `/kaggle/working/results_paper`. It performs no final model evaluation. These commands exercise the current trainer and cannot recover missing historical runs. Set `OUT_DIR` to a fresh location for repeats or `PYTHON_BIN` to select an interpreter.
+
+PowerShell alternative for dataset generation and plots on a fresh clone:
 
 ```powershell
+python build_dataset.py --seed 2026
 python validate_and_plot.py
 python dataset_loader.py
 ```
 
 `validate_and_plot.py` writes validation statistics and plots. `dataset_loader.py` prints split and anomaly counts.
 
-Run the tests:
+The Phase 1 audit passed all 46 tests and 12 simulated dataset checks with RadioML and scikit-learn available. Run the tests with:
 
 ```powershell
 pytest -q
@@ -346,16 +368,16 @@ The trainer defaults to the converted RadioML dataset.
 Quick simulated smoke test:
 
 ```powershell
-python train.py --data data\signal_dataset.npz --epochs 1 --seed 2026 --tag smoke
+python train.py --dataset simulated --data data\signal_dataset.npz --epochs 1 --seed 2026 --tag smoke
 ```
 
-Full simulated run:
+Historical single-run simulated recipe:
 
 ```powershell
-python train.py --data data\signal_dataset.npz --epochs 20 --seed 2026 --tag simulated_stageA
+python train.py --dataset simulated --data data\signal_dataset.npz --epochs 20 --seed 2026 --tag simulated_stageA
 ```
 
-Full RadioML run:
+Historical single-run RadioML recipe:
 
 ```powershell
 python train.py --data data\radioml_2016a.npz --epochs 20 --seed 2026 --tag radioml_stageA
@@ -425,7 +447,7 @@ View all trainer options:
 python train.py --help
 ```
 
-Each run is saved in `results/<tag>/` and normally contains:
+Each Stage A run is saved in `results/<tag>/` and normally contains:
 
 - `best_model.pt`: saved model weights;
 - `history.json`: loss and accuracy by epoch;
@@ -448,16 +470,16 @@ python analyze_extra2.py
 pytest -q
 ```
 
-The comparison and analysis scripts use saved datasets and result files. They do not retrain the model.
+Some analysis scripts rerun test inference and require local checkpoints. Keep these historical diagnostics separate from final evaluation. They do not retrain the model.
 
 ## Repeat the lower-CFO experiment
 
-The default CFO maximum is `0.01` of the sample rate. The experiment uses `0.001`.
+This changes the generated benchmark. It does not estimate or compensate CFO on the original test frames. The default CFO maximum is `0.01` of the sample rate. The experiment uses `0.001`.
 
 ```powershell
 python build_dataset.py --cfo-max 0.001 --seed 2026
 
-python train.py --data data\signal_dataset_cfo0001.npz --epochs 20 --seed 2026 --tag simulated_cfo0001
+python train.py --dataset simulated --data data\signal_dataset_cfo0001.npz --epochs 20 --seed 2026 --tag simulated_cfo0001
 
 python compare_cfo_results.py
 ```
@@ -506,7 +528,7 @@ This prevents the test set from influencing checkpoint selection and gives a mor
 
 ### Does this project detect anomalies?
 
-Not yet. Anomaly frames and labels are generated, but Stage A only trains the 11-class modulation head.
+Yes. The optional simulated anomaly mode detects faults and can classify five types. Generalization to arbitrary unseen signals remains unproven.
 
 ### Can the project estimate SNR?
 
@@ -524,19 +546,4 @@ Yes. CPU is supported and is used automatically if CUDA is unavailable.
 
 ## Limitations
 
-- simulated analog messages are generated approximations, not real speech or music;
-- the synthetic channel model is simplified;
-- Stage A does not yet detect anomalies;
-- the optional SNR mode does not yet produce a dedicated test-set SNR report;
-- the CNN is evaluated on fixed datasets and saved seeds;
-- lower-CFO results show one controlled experiment, not a guarantee for real radio hardware;
-- RadioML and simulated data are different sources and should not be treated as identical test conditions.
-
-## Possible next stages
-
-- train and evaluate an anomaly classifier;
-- add dedicated test-set SNR metrics;
-- test more seeds and dataset sizes;
-- add stronger channel and hardware impairments;
-- evaluate on additional real-world datasets;
-- provide real-time or SDR input in a future application interface.
+The simulator approximates analog messages and propagation. RadioML measures a separate distribution. Below 0 dB the recorded simulated Stage A run achieves only 33.00% accuracy. Blind CFO compensation, calibrated review decisions, multi-window evaluation, cross-source experiments, the rule engine, API and dashboard remain future work. No accepted-frame accuracy target has been demonstrated.

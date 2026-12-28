@@ -1,0 +1,521 @@
+{
+  "task": "sim_all_tuned",
+  "dataset": "simulated",
+  "seed": 2026,
+  "run_name": "sim_all_tuned_sim_s2026_20261128T063435239400Z_18952",
+  "device": "cpu",
+  "smoke": true,
+  "effective_config": {
+    "dataset": "simulated",
+    "seed": 2026,
+    "device": "cpu",
+    "epochs": 1,
+    "full_run_epochs": 100,
+    "patience": 15,
+    "batch_size": 256,
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "scheduler": "ReduceLROnPlateau(factor=0.5, patience=3)",
+    "random_phase_augmentation": true,
+    "use_snr": true,
+    "use_anomaly": true,
+    "use_anomaly_type": true,
+    "lambda_snr": 5.0,
+    "snr_loss_beta": 0.1,
+    "lambda_anom": 0.5,
+    "lambda_type": 1.0,
+    "checkpoint_selection_rule": "val_mod_acc - 0.5 * val_snr_mae_db / 20 + val_anomaly_f1 (anomaly threshold=0.5)",
+    "smoke_training_frames": 512,
+    "smoke_validation_test_frames": 512
+  },
+  "checkpoint_selection": {
+    "rule": "val_mod_acc - 0.5 * val_snr_mae_db / 20 + val_anomaly_f1 (anomaly threshold=0.5)",
+    "best_epoch": 1,
+    "best_score": -0.14476162564846895
+  },
+  "checkpoint_selection_rule": "val_mod_acc - 0.5 * val_snr_mae_db / 20 + val_anomaly_f1 (anomaly threshold=0.5)",
+  "validation_modulation_accuracy_peak": {
+    "epoch": 1,
+    "accuracy": 0.08203125,
+    "is_best_checkpoint": true,
+    "note": "Peak modulation-accuracy epoch is the selected best.pt."
+  },
+  "test_frames": 256,
+  "modulation": {
+    "overall_accuracy": 0.15234375,
+    "accuracy_by_snr_range": {
+      "snr_ge_10_db": {
+        "accuracy": 0.1864406779661017,
+        "count": 59
+      },
+      "snr_0_to_9_db": {
+        "accuracy": 0.12698412698412698,
+        "count": 63
+      },
+      "snr_lt_0_db": {
+        "accuracy": 0.14925373134328357,
+        "count": 134
+      }
+    },
+    "accuracy_by_snr": {
+      "-20": {
+        "accuracy": 0.2222222222222222,
+        "count": 9
+      },
+      "-18": {
+        "accuracy": 0.21428571428571427,
+        "count": 14
+      },
+      "-16": {
+        "accuracy": 0.0,
+        "count": 12
+      },
+      "-14": {
+        "accuracy": 0.13333333333333333,
+        "count": 15
+      },
+      "-12": {
+        "accuracy": 0.1111111111111111,
+        "count": 9
+      },
+      "-10": {
+        "accuracy": 0.047619047619047616,
+        "count": 21
+      },
+      "-8": {
+        "accuracy": 0.125,
+        "count": 16
+      },
+      "-6": {
+        "accuracy": 0.2727272727272727,
+        "count": 11
+      },
+      "-4": {
+        "accuracy": 0.25,
+        "count": 12
+      },
+      "-2": {
+        "accuracy": 0.2,
+        "count": 15
+      },
+      "0": {
+        "accuracy": 0.09090909090909091,
+        "count": 11
+      },
+      "2": {
+        "accuracy": 0.14285714285714285,
+        "count": 14
+      },
+      "4": {
+        "accuracy": 0.125,
+        "count": 16
+      },
+      "6": {
+        "accuracy": 0.06666666666666667,
+        "count": 15
+      },
+      "8": {
+        "accuracy": 0.2857142857142857,
+        "count": 7
+      },
+      "10": {
+        "accuracy": 0.1111111111111111,
+        "count": 9
+      },
+      "12": {
+        "accuracy": 0.08333333333333333,
+        "count": 12
+      },
+      "14": {
+        "accuracy": 0.08333333333333333,
+        "count": 12
+      },
+      "16": {
+        "accuracy": 0.38461538461538464,
+        "count": 13
+      },
+      "18": {
+        "accuracy": 0.23076923076923078,
+        "count": 13
+      }
+    },
+    "per_modulation": {
+      "BPSK": {
+        "accuracy": 0.0,
+        "count": 22
+      },
+      "QPSK": {
+        "accuracy": 0.0,
+        "count": 25
+      },
+      "8PSK": {
+        "accuracy": 0.0,
+        "count": 18
+      },
+      "QAM16": {
+        "accuracy": 0.0,
+        "count": 20
+      },
+      "QAM64": {
+        "accuracy": 0.0,
+        "count": 20
+      },
+      "PAM4": {
+        "accuracy": 0.0,
+        "count": 24
+      },
+      "GFSK": {
+        "accuracy": 0.0,
+        "count": 19
+      },
+      "CPFSK": {
+        "accuracy": 1.0,
+        "count": 35
+      },
+      "WBFM": {
+        "accuracy": 0.0,
+        "count": 23
+      },
+      "AM-DSB": {
+        "accuracy": 0.0,
+        "count": 23
+      },
+      "AM-SSB": {
+        "accuracy": 0.14814814814814814,
+        "count": 27
+      }
+    }
+  },
+  "snr_estimation": {
+    "overall": {
+      "count": 256,
+      "mae_db": 9.699270176744903,
+      "rmse_db": 11.259578828417009,
+      "bias_db": 1.558820428836043
+    },
+    "per_true_snr": {
+      "-20": {
+        "count": 9,
+        "mae_db": 20.077788303295772,
+        "rmse_db": 20.07782077646587,
+        "bias_db": 20.077788303295772
+      },
+      "-18": {
+        "count": 14,
+        "mae_db": 18.06500951972391,
+        "rmse_db": 18.065146093814846,
+        "bias_db": 18.06500951972391
+      },
+      "-16": {
+        "count": 12,
+        "mae_db": 16.076962312993903,
+        "rmse_db": 16.07708331547472,
+        "bias_db": 16.076962312993903
+      },
+      "-14": {
+        "count": 15,
+        "mae_db": 14.089400486896436,
+        "rmse_db": 14.089545745122322,
+        "bias_db": 14.089400486896436
+      },
+      "-12": {
+        "count": 9,
+        "mae_db": 12.06723102927208,
+        "rmse_db": 12.067414402005433,
+        "bias_db": 12.06723102927208
+      },
+      "-10": {
+        "count": 21,
+        "mae_db": 10.060307189290013,
+        "rmse_db": 10.06050904591203,
+        "bias_db": 10.060307189290013
+      },
+      "-8": {
+        "count": 16,
+        "mae_db": 8.115424793912098,
+        "rmse_db": 8.115615448554804,
+        "bias_db": 8.115424793912098
+      },
+      "-6": {
+        "count": 11,
+        "mae_db": 6.130992447449402,
+        "rmse_db": 6.13166323357056,
+        "bias_db": 6.130992447449402
+      },
+      "-4": {
+        "count": 12,
+        "mae_db": 4.1627073138952255,
+        "rmse_db": 4.163372563815878,
+        "bias_db": 4.1627073138952255
+      },
+      "-2": {
+        "count": 15,
+        "mae_db": 2.2068805418908597,
+        "rmse_db": 2.2083337322022447,
+        "bias_db": 2.2068805418908597
+      },
+      "0": {
+        "count": 11,
+        "mae_db": 0.26780679009177466,
+        "rmse_db": 0.2749211660227013,
+        "bias_db": 0.26780679009177466
+      },
+      "2": {
+        "count": 14,
+        "mae_db": 1.734098620712757,
+        "rmse_db": 1.735876589165036,
+        "bias_db": -1.734098620712757
+      },
+      "4": {
+        "count": 16,
+        "mae_db": 3.658954232931137,
+        "rmse_db": 3.66016739800303,
+        "bias_db": -3.658954232931137
+      },
+      "6": {
+        "count": 15,
+        "mae_db": 5.684698180357615,
+        "rmse_db": 5.68515091120802,
+        "bias_db": -5.684698180357615
+      },
+      "8": {
+        "count": 7,
+        "mae_db": 7.6889573484659195,
+        "rmse_db": 7.689491215049974,
+        "bias_db": -7.6889573484659195
+      },
+      "10": {
+        "count": 9,
+        "mae_db": 9.626340412431293,
+        "rmse_db": 9.626894497438538,
+        "bias_db": -9.626340412431293
+      },
+      "12": {
+        "count": 12,
+        "mae_db": 11.62933668245872,
+        "rmse_db": 11.62960675588159,
+        "bias_db": -11.62933668245872
+      },
+      "14": {
+        "count": 12,
+        "mae_db": 13.567638335128626,
+        "rmse_db": 13.56789309042529,
+        "bias_db": -13.567638335128626
+      },
+      "16": {
+        "count": 13,
+        "mae_db": 15.598431238761314,
+        "rmse_db": 15.59858982291262,
+        "bias_db": -15.598431238761314
+      },
+      "18": {
+        "count": 13,
+        "mae_db": 17.56025962646191,
+        "rmse_db": 17.56065926993305,
+        "bias_db": -17.56025962646191
+      }
+    }
+  },
+  "parameter_count": 229522,
+  "best_epoch": 1,
+  "epochs_run": 1,
+  "wall_time_seconds": 4.741925400012406,
+  "anomaly": {
+    "test_frames": 512,
+    "normal_frames": 256,
+    "anomaly_frames": 256,
+    "overall": {
+      "threshold": 0.486753910779953,
+      "precision": 0.49902152641878667,
+      "recall": 0.99609375,
+      "f1": 0.664928292046936,
+      "false_positive_rate": 1.0,
+      "tp": 255,
+      "fp": 256,
+      "fn": 1,
+      "tn": 0,
+      "roc_auc": 0.46112823486328125,
+      "pr_auc": 0.48693492193453225
+    },
+    "per_anomaly_type": {
+      "jamming_tone": {
+        "anomaly_count": 44,
+        "detection_rate": 0.9772727272727273,
+        "roc_auc": 0.46617542613636365
+      },
+      "clipping": {
+        "anomaly_count": 46,
+        "detection_rate": 1.0,
+        "roc_auc": 0.48683763586956524
+      },
+      "impulsive_noise": {
+        "anomaly_count": 46,
+        "detection_rate": 1.0,
+        "roc_auc": 0.5525220788043479
+      },
+      "unknown_ofdm": {
+        "anomaly_count": 59,
+        "detection_rate": 1.0,
+        "roc_auc": 0.43273305084745767
+      },
+      "unknown_chirp": {
+        "anomaly_count": 61,
+        "detection_rate": 1.0,
+        "roc_auc": 0.39664446721311475
+      }
+    },
+    "by_snr_range": {
+      "snr_lt_0_db": {
+        "false_positive_rate_normal": 1.0,
+        "normal_count": 134,
+        "detection_rate_by_type": {
+          "jamming_tone": {
+            "detection_rate": 1.0,
+            "count": 19
+          },
+          "clipping": {
+            "detection_rate": 1.0,
+            "count": 28
+          },
+          "impulsive_noise": {
+            "detection_rate": 1.0,
+            "count": 25
+          },
+          "unknown_ofdm": {
+            "detection_rate": 1.0,
+            "count": 31
+          },
+          "unknown_chirp": {
+            "detection_rate": 1.0,
+            "count": 32
+          }
+        }
+      },
+      "snr_0_to_9_db": {
+        "false_positive_rate_normal": 1.0,
+        "normal_count": 63,
+        "detection_rate_by_type": {
+          "jamming_tone": {
+            "detection_rate": 1.0,
+            "count": 8
+          },
+          "clipping": {
+            "detection_rate": 1.0,
+            "count": 6
+          },
+          "impulsive_noise": {
+            "detection_rate": 1.0,
+            "count": 9
+          },
+          "unknown_ofdm": {
+            "detection_rate": 1.0,
+            "count": 16
+          },
+          "unknown_chirp": {
+            "detection_rate": 1.0,
+            "count": 13
+          }
+        }
+      },
+      "snr_ge_10_db": {
+        "false_positive_rate_normal": 1.0,
+        "normal_count": 59,
+        "detection_rate_by_type": {
+          "jamming_tone": {
+            "detection_rate": 0.9411764705882353,
+            "count": 17
+          },
+          "clipping": {
+            "detection_rate": 1.0,
+            "count": 12
+          },
+          "impulsive_noise": {
+            "detection_rate": 1.0,
+            "count": 12
+          },
+          "unknown_ofdm": {
+            "detection_rate": 1.0,
+            "count": 12
+          },
+          "unknown_chirp": {
+            "detection_rate": 1.0,
+            "count": 16
+          }
+        }
+      }
+    },
+    "type_classification": {
+      "confusion_matrix": [
+        [
+          0,
+          0,
+          40,
+          0,
+          4
+        ],
+        [
+          0,
+          0,
+          46,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          46,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          58,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          60,
+          0,
+          1
+        ]
+      ],
+      "accuracy_by_type": {
+        "jamming_tone": 0.0,
+        "clipping": 0.0,
+        "impulsive_noise": 1.0,
+        "unknown_ofdm": 0.0,
+        "unknown_chirp": 0.01639344262295082
+      },
+      "anomaly_frames": 256
+    },
+    "validation_thresholds": {
+      "max_f1": {
+        "threshold": 0.486753910779953,
+        "precision": 0.5,
+        "recall": 1.0,
+        "f1": 0.6666666666666666,
+        "false_positive_rate": 1.0,
+        "tp": 256,
+        "fp": 256,
+        "fn": 0,
+        "tn": 0
+      },
+      "recall_95": {
+        "threshold": 0.48962637782096863,
+        "precision": 0.4949290060851927,
+        "recall": 0.953125,
+        "f1": 0.651535380507343,
+        "false_positive_rate": 0.97265625,
+        "tp": 244,
+        "fp": 249,
+        "fn": 12,
+        "tn": 7
+      }
+    },
+    "table_threshold": "max_f1"
+  },
+  "completed": true
+}
