@@ -41,6 +41,7 @@ def plan(experiments, fft=False, cfo=False):
     if "E5" in experiments:
         add("mod_only", SIM, [SIM], use_snr=False)
         add("plain", SIM, [SIM], use_anomaly=True, residual=False, use_fft=fft, cfo_compensate=cfo)
+        add("grad_only", SIM, [SIM], use_anomaly=True, isolate_aux=True, cfo_compensate=cfo)
         add("fft_toggle", SIM, [SIM], use_anomaly=True, use_fft=not fft, cfo_compensate=cfo)
     if "E5" in experiments or "E6" in experiments:
         add("cfo_toggle", SIM, [SIM], use_anomaly=True, use_fft=fft, cfo_compensate=not cfo)

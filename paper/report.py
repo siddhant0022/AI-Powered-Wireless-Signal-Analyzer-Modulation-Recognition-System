@@ -49,7 +49,8 @@ def report(out):
         "E2": [("radio_snr", radio)],
         "E3": [("sim_snr", radio), ("radio_snr", sim)],
         "E4": [(name, dst) for dst in (sim, radio) for name in joint],
-        "E5": [(name, sim) for name in ("mod_only", "sim_snr", "all", "plain", "fft_toggle", "cfo_toggle")],
+        "E5": [(name, sim) for name in ("mod_only", "sim_snr", "all", "plain", "grad_only", "fft_toggle", "cfo_toggle")
+               if name in selected],
         "E6": [("all", sim), ("cfo_toggle", sim)],
     }
     rows = []
@@ -72,14 +73,17 @@ def report(out):
             writer.writeheader()
             writer.writerows(data)
     if "E5" in config["experiments"]:
-        ablations(out, results, groups["E5"])
+        ablations(out, results, groups["E5"], config.get("use_fft", False))
     figures(out, config, results, groups)
 
 
-def ablations(out, results, keys):
+def ablations(out, results, keys, fft_reference=False):
     """Paired contrasts use seed-level differences, never differences of SDs."""
     reference = {"sim_snr": "mod_only", "all": "mod_only", "plain": "all",
                  "fft_toggle": "all", "cfo_toggle": "all"}
+    if ("grad_only", "simulated") in results:
+        raw, spectral = ("fft_toggle", "all") if fft_reference else ("all", "fft_toggle")
+        reference.update({raw: "mod_only", "grad_only": raw, spectral: "grad_only"})
     rows = []
     for name, target in keys:
         values = results[name, target]
@@ -109,6 +113,7 @@ def figures(out, config, results, groups):
     colors = ["#006D77", "#C24E29", "#4355A0", "#997023", "#70538F", "#3B677D"]
     labels = {"mod_only": "Mod only", "sim_snr": "Sim + SNR", "radio_snr": "RadioML + SNR",
               "mixed": "Mixed", "plain": "Plain CNN", "all": "All heads",
+              "grad_only": "I/Q + isolation",
               "fft_toggle": "Without FFT" if config["use_fft"] else "With FFT",
               "cfo_toggle": "Raw" if config["cfo_compensate"] else "CFO corrected"}
     def finish(fig, filename):

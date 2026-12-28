@@ -1,0 +1,99 @@
+{
+  "experiments": [
+    "E5"
+  ],
+  "seeds": [
+    2026,
+    2027,
+    2028
+  ],
+  "epochs": 2,
+  "data_dir": "data",
+  "out_dir": "results_paper\\_smoke\\e5_control",
+  "device": "cpu",
+  "smoke": true,
+  "validation_only": false,
+  "sweep": true,
+  "use_fft": false,
+  "cfo_compensate": false,
+  "archives_sha256": {
+    "radioml": "a67e9b46d963afe43ca749311a1523935a9d8a7663a0f7a2f73614a8be98cb1e",
+    "simulated": "8c2db3fe73a3ee78ee221e69289aa1718e27cb22b1f1335a0a3053cc404e1143"
+  },
+  "runs": {
+    "all": [
+      "simulated",
+      [
+        "simulated"
+      ],
+      {
+        "use_anomaly": true,
+        "use_fft": false,
+        "cfo_compensate": false
+      }
+    ],
+    "sim_snr": [
+      "simulated",
+      [
+        "simulated"
+      ],
+      {}
+    ],
+    "mod_only": [
+      "simulated",
+      [
+        "simulated"
+      ],
+      {
+        "use_snr": false
+      }
+    ],
+    "plain": [
+      "simulated",
+      [
+        "simulated"
+      ],
+      {
+        "use_anomaly": true,
+        "residual": false,
+        "use_fft": false,
+        "cfo_compensate": false
+      }
+    ],
+    "grad_only": [
+      "simulated",
+      [
+        "simulated"
+      ],
+      {
+        "use_anomaly": true,
+        "isolate_aux": true,
+        "cfo_compensate": false
+      }
+    ],
+    "fft_toggle": [
+      "simulated",
+      [
+        "simulated"
+      ],
+      {
+        "use_anomaly": true,
+        "use_fft": true,
+        "cfo_compensate": false
+      }
+    ],
+    "cfo_toggle": [
+      "simulated",
+      [
+        "simulated"
+      ],
+      {
+        "use_anomaly": true,
+        "use_fft": false,
+        "cfo_compensate": true
+      }
+    ]
+  },
+  "torch": "2.14.1+cpu",
+  "reuse_from": "results_paper\\_smoke\\phase2"
+}

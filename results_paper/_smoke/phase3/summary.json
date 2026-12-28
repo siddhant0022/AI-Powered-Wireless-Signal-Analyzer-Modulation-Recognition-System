@@ -1,0 +1,1298 @@
+[
+  {
+    "table": "metrics",
+    "group": "test",
+    "metric": "T_star",
+    "n": 3,
+    "mean": 12.644453706035003,
+    "std": 5.8412163054124475
+  },
+  {
+    "table": "metrics",
+    "group": "test",
+    "metric": "tau_star",
+    "n": 3,
+    "mean": 0.9499999999999998,
+    "std": 1.3597399555105182e-16
+  },
+  {
+    "table": "metrics",
+    "group": "test",
+    "metric": "validation_target_met",
+    "n": 3,
+    "mean": 0.0,
+    "std": 0.0
+  },
+  {
+    "table": "metrics",
+    "group": "test",
+    "metric": "ece_before",
+    "n": 3,
+    "mean": 0.009667500686492256,
+    "std": 0.004429825432348206
+  },
+  {
+    "table": "metrics",
+    "group": "test",
+    "metric": "nll_before",
+    "n": 3,
+    "mean": 2.399307913052762,
+    "std": 0.0004098340842099562
+  },
+  {
+    "table": "metrics",
+    "group": "test",
+    "metric": "brier_before",
+    "n": 3,
+    "mean": 0.9093461348193205,
+    "std": 7.873839008375729e-05
+  },
+  {
+    "table": "metrics",
+    "group": "test",
+    "metric": "ece_after",
+    "n": 3,
+    "mean": 0.0009314259330232555,
+    "std": 0.0012264755131077487
+  },
+  {
+    "table": "metrics",
+    "group": "test",
+    "metric": "nll_after",
+    "n": 3,
+    "mean": 2.3978511318516653,
+    "std": 5.314472478020874e-05
+  },
+  {
+    "table": "metrics",
+    "group": "test",
+    "metric": "brier_after",
+    "n": 3,
+    "mean": 0.9090828096903771,
+    "std": 9.786868355548915e-06
+  },
+  {
+    "table": "metrics",
+    "group": "test",
+    "metric": "ece_mc_before",
+    "n": 3,
+    "mean": 0.008527675419654226,
+    "std": 0.005425183243744841
+  },
+  {
+    "table": "metrics",
+    "group": "test",
+    "metric": "nll_mc_before",
+    "n": 3,
+    "mean": 2.399253207550274,
+    "std": 0.00035842609744807783
+  },
+  {
+    "table": "metrics",
+    "group": "test",
+    "metric": "brier_mc_before",
+    "n": 3,
+    "mean": 0.9093345976576513,
+    "std": 6.911310259924103e-05
+  },
+  {
+    "table": "metrics",
+    "group": "test",
+    "metric": "ece_mc_after",
+    "n": 3,
+    "mean": 0.001891862998469727,
+    "std": 0.00048004097685094046
+  },
+  {
+    "table": "metrics",
+    "group": "test",
+    "metric": "nll_mc_after",
+    "n": 3,
+    "mean": 2.3978433869182045,
+    "std": 5.985616940465865e-05
+  },
+  {
+    "table": "metrics",
+    "group": "test",
+    "metric": "brier_mc_after",
+    "n": 3,
+    "mean": 0.9090813738483304,
+    "std": 1.1045605245159743e-05
+  },
+  {
+    "table": "metrics",
+    "group": "test",
+    "metric": "n",
+    "n": 3,
+    "mean": 0.0,
+    "std": 0.0
+  },
+  {
+    "table": "metrics",
+    "group": "test",
+    "metric": "coverage",
+    "n": 3,
+    "mean": 0.0,
+    "std": 0.0
+  },
+  {
+    "table": "metrics",
+    "group": "test",
+    "metric": "accuracy",
+    "n": 0,
+    "mean": null,
+    "std": null
+  },
+  {
+    "table": "metrics",
+    "group": "val",
+    "metric": "T_star",
+    "n": 3,
+    "mean": 12.644453706035003,
+    "std": 5.8412163054124475
+  },
+  {
+    "table": "metrics",
+    "group": "val",
+    "metric": "tau_star",
+    "n": 3,
+    "mean": 0.9499999999999998,
+    "std": 1.3597399555105182e-16
+  },
+  {
+    "table": "metrics",
+    "group": "val",
+    "metric": "validation_target_met",
+    "n": 3,
+    "mean": 0.0,
+    "std": 0.0
+  },
+  {
+    "table": "metrics",
+    "group": "val",
+    "metric": "ece_before",
+    "n": 3,
+    "mean": 0.009469041747820497,
+    "std": 0.004705937224660433
+  },
+  {
+    "table": "metrics",
+    "group": "val",
+    "metric": "nll_before",
+    "n": 3,
+    "mean": 2.3994356490008006,
+    "std": 0.0004362498359043317
+  },
+  {
+    "table": "metrics",
+    "group": "val",
+    "metric": "brier_before",
+    "n": 3,
+    "mean": 0.90936948752219,
+    "std": 8.361817404018592e-05
+  },
+  {
+    "table": "metrics",
+    "group": "val",
+    "metric": "ece_after",
+    "n": 3,
+    "mean": 0.001321156821902314,
+    "std": 0.0008882072167179772
+  },
+  {
+    "table": "metrics",
+    "group": "val",
+    "metric": "nll_after",
+    "n": 3,
+    "mean": 2.3978644840289025,
+    "std": 4.246702648634857e-05
+  },
+  {
+    "table": "metrics",
+    "group": "val",
+    "metric": "brier_after",
+    "n": 3,
+    "mean": 0.9090852426367384,
+    "std": 7.835343004877868e-06
+  },
+  {
+    "table": "metrics",
+    "group": "val",
+    "metric": "ece_mc_before",
+    "n": 3,
+    "mean": 0.008627799952038606,
+    "std": 0.0055814745429166234
+  },
+  {
+    "table": "metrics",
+    "group": "val",
+    "metric": "nll_mc_before",
+    "n": 3,
+    "mean": 2.399479811921898,
+    "std": 0.0004831758635825297
+  },
+  {
+    "table": "metrics",
+    "group": "val",
+    "metric": "brier_mc_before",
+    "n": 3,
+    "mean": 0.9093783597976145,
+    "std": 9.380675369728892e-05
+  },
+  {
+    "table": "metrics",
+    "group": "val",
+    "metric": "ece_mc_after",
+    "n": 3,
+    "mean": 0.0017750470999375184,
+    "std": 0.0014491653204121275
+  },
+  {
+    "table": "metrics",
+    "group": "val",
+    "metric": "nll_mc_after",
+    "n": 3,
+    "mean": 2.3978700893537748,
+    "std": 3.1282549237304444e-05
+  },
+  {
+    "table": "metrics",
+    "group": "val",
+    "metric": "brier_mc_after",
+    "n": 3,
+    "mean": 0.9090862818302434,
+    "std": 5.76695381012807e-06
+  },
+  {
+    "table": "metrics",
+    "group": "val",
+    "metric": "n",
+    "n": 3,
+    "mean": 0.0,
+    "std": 0.0
+  },
+  {
+    "table": "metrics",
+    "group": "val",
+    "metric": "coverage",
+    "n": 3,
+    "mean": 0.0,
+    "std": 0.0
+  },
+  {
+    "table": "metrics",
+    "group": "val",
+    "metric": "accuracy",
+    "n": 0,
+    "mean": null,
+    "std": null
+  },
+  {
+    "table": "routing",
+    "group": "test/all",
+    "metric": "frames",
+    "n": 3,
+    "mean": 7659.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "test/all",
+    "metric": "reviewed",
+    "n": 3,
+    "mean": 7659.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "test/all",
+    "metric": "fraction",
+    "n": 3,
+    "mean": 1.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "test/anomalous",
+    "metric": "frames",
+    "n": 3,
+    "mean": 1059.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "test/anomalous",
+    "metric": "reviewed",
+    "n": 3,
+    "mean": 1059.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "test/anomalous",
+    "metric": "fraction",
+    "n": 3,
+    "mean": 1.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "test/low_snr_all",
+    "metric": "frames",
+    "n": 3,
+    "mean": 3821.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "test/low_snr_all",
+    "metric": "reviewed",
+    "n": 3,
+    "mean": 3821.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "test/low_snr_all",
+    "metric": "fraction",
+    "n": 3,
+    "mean": 1.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "test/low_snr_normal",
+    "metric": "frames",
+    "n": 3,
+    "mean": 3300.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "test/low_snr_normal",
+    "metric": "reviewed",
+    "n": 3,
+    "mean": 3300.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "test/low_snr_normal",
+    "metric": "fraction",
+    "n": 3,
+    "mean": 1.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "test/normal",
+    "metric": "frames",
+    "n": 3,
+    "mean": 6600.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "test/normal",
+    "metric": "reviewed",
+    "n": 3,
+    "mean": 6600.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "test/normal",
+    "metric": "fraction",
+    "n": 3,
+    "mean": 1.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "val/all",
+    "metric": "frames",
+    "n": 3,
+    "mean": 7741.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "val/all",
+    "metric": "reviewed",
+    "n": 3,
+    "mean": 7741.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "val/all",
+    "metric": "fraction",
+    "n": 3,
+    "mean": 1.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "val/anomalous",
+    "metric": "frames",
+    "n": 3,
+    "mean": 1141.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "val/anomalous",
+    "metric": "reviewed",
+    "n": 3,
+    "mean": 1141.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "val/anomalous",
+    "metric": "fraction",
+    "n": 3,
+    "mean": 1.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "val/low_snr_all",
+    "metric": "frames",
+    "n": 3,
+    "mean": 3855.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "val/low_snr_all",
+    "metric": "reviewed",
+    "n": 3,
+    "mean": 3855.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "val/low_snr_all",
+    "metric": "fraction",
+    "n": 3,
+    "mean": 1.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "val/low_snr_normal",
+    "metric": "frames",
+    "n": 3,
+    "mean": 3300.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "val/low_snr_normal",
+    "metric": "reviewed",
+    "n": 3,
+    "mean": 3300.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "val/low_snr_normal",
+    "metric": "fraction",
+    "n": 3,
+    "mean": 1.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "val/normal",
+    "metric": "frames",
+    "n": 3,
+    "mean": 6600.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "val/normal",
+    "metric": "reviewed",
+    "n": 3,
+    "mean": 6600.0,
+    "std": 0.0
+  },
+  {
+    "table": "routing",
+    "group": "val/normal",
+    "metric": "fraction",
+    "n": 3,
+    "mean": 1.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/high/1",
+    "metric": "groups",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/high/1",
+    "metric": "frames",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/high/1",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.09696969696969697,
+    "std": 0.005370245029832507
+  },
+  {
+    "table": "windows",
+    "group": "test/high/1",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 14.086232796913984,
+    "std": 1.370426253764092
+  },
+  {
+    "table": "windows",
+    "group": "test/high/4",
+    "metric": "groups",
+    "n": 3,
+    "mean": 220.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/high/4",
+    "metric": "frames",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/high/4",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.0909090909090909,
+    "std": 1.6996749443881478e-17
+  },
+  {
+    "table": "windows",
+    "group": "test/high/4",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 14.086232796913984,
+    "std": 1.3704262537640926
+  },
+  {
+    "table": "windows",
+    "group": "test/high/8",
+    "metric": "groups",
+    "n": 3,
+    "mean": 110.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/high/8",
+    "metric": "frames",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/high/8",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.0909090909090909,
+    "std": 1.6996749443881478e-17
+  },
+  {
+    "table": "windows",
+    "group": "test/high/8",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 14.086232796913988,
+    "std": 1.370426253764091
+  },
+  {
+    "table": "windows",
+    "group": "test/high/16",
+    "metric": "groups",
+    "n": 3,
+    "mean": 55.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/high/16",
+    "metric": "frames",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/high/16",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.0909090909090909,
+    "std": 1.6996749443881478e-17
+  },
+  {
+    "table": "windows",
+    "group": "test/high/16",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 14.086232796913988,
+    "std": 1.370426253764095
+  },
+  {
+    "table": "windows",
+    "group": "test/low/1",
+    "metric": "groups",
+    "n": 3,
+    "mean": 1760.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/low/1",
+    "metric": "frames",
+    "n": 3,
+    "mean": 1760.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/low/1",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.09128787878787879,
+    "std": 0.0006560798513518437
+  },
+  {
+    "table": "windows",
+    "group": "test/low/1",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 10.818347437968988,
+    "std": 1.3553998711759694
+  },
+  {
+    "table": "windows",
+    "group": "test/low/4",
+    "metric": "groups",
+    "n": 3,
+    "mean": 440.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/low/4",
+    "metric": "frames",
+    "n": 3,
+    "mean": 1760.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/low/4",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.0909090909090909,
+    "std": 1.6996749443881478e-17
+  },
+  {
+    "table": "windows",
+    "group": "test/low/4",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 10.818346478846719,
+    "std": 1.355401532099218
+  },
+  {
+    "table": "windows",
+    "group": "test/low/8",
+    "metric": "groups",
+    "n": 3,
+    "mean": 220.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/low/8",
+    "metric": "frames",
+    "n": 3,
+    "mean": 1760.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/low/8",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.0909090909090909,
+    "std": 1.6996749443881478e-17
+  },
+  {
+    "table": "windows",
+    "group": "test/low/8",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 10.818346478846719,
+    "std": 1.355401532099218
+  },
+  {
+    "table": "windows",
+    "group": "test/low/16",
+    "metric": "groups",
+    "n": 3,
+    "mean": 110.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/low/16",
+    "metric": "frames",
+    "n": 3,
+    "mean": 1760.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/low/16",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.0909090909090909,
+    "std": 1.6996749443881478e-17
+  },
+  {
+    "table": "windows",
+    "group": "test/low/16",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 10.818346478846719,
+    "std": 1.3554015320992185
+  },
+  {
+    "table": "windows",
+    "group": "test/medium/1",
+    "metric": "groups",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/medium/1",
+    "metric": "frames",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/medium/1",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.09242424242424242,
+    "std": 0.0017358241268772097
+  },
+  {
+    "table": "windows",
+    "group": "test/medium/1",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 4.29062734127221,
+    "std": 1.223141943266046
+  },
+  {
+    "table": "windows",
+    "group": "test/medium/4",
+    "metric": "groups",
+    "n": 3,
+    "mean": 220.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/medium/4",
+    "metric": "frames",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/medium/4",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.0909090909090909,
+    "std": 1.6996749443881478e-17
+  },
+  {
+    "table": "windows",
+    "group": "test/medium/4",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 4.29062734127221,
+    "std": 1.2231419432660455
+  },
+  {
+    "table": "windows",
+    "group": "test/medium/8",
+    "metric": "groups",
+    "n": 3,
+    "mean": 110.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/medium/8",
+    "metric": "frames",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/medium/8",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.0909090909090909,
+    "std": 1.6996749443881478e-17
+  },
+  {
+    "table": "windows",
+    "group": "test/medium/8",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 4.290627341272211,
+    "std": 1.2231419432660455
+  },
+  {
+    "table": "windows",
+    "group": "test/medium/16",
+    "metric": "groups",
+    "n": 3,
+    "mean": 55.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/medium/16",
+    "metric": "frames",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "test/medium/16",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.0909090909090909,
+    "std": 1.6996749443881478e-17
+  },
+  {
+    "table": "windows",
+    "group": "test/medium/16",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 4.290627341272211,
+    "std": 1.2231419432660455
+  },
+  {
+    "table": "windows",
+    "group": "val/high/1",
+    "metric": "groups",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/high/1",
+    "metric": "frames",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/high/1",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.09545454545454546,
+    "std": 0.0088752837226212
+  },
+  {
+    "table": "windows",
+    "group": "val/high/1",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 14.086547896339326,
+    "std": 1.3706629425071557
+  },
+  {
+    "table": "windows",
+    "group": "val/high/4",
+    "metric": "groups",
+    "n": 3,
+    "mean": 220.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/high/4",
+    "metric": "frames",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/high/4",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.0909090909090909,
+    "std": 1.6996749443881478e-17
+  },
+  {
+    "table": "windows",
+    "group": "val/high/4",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 14.086547896339324,
+    "std": 1.3706629425071546
+  },
+  {
+    "table": "windows",
+    "group": "val/high/8",
+    "metric": "groups",
+    "n": 3,
+    "mean": 110.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/high/8",
+    "metric": "frames",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/high/8",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.0909090909090909,
+    "std": 1.6996749443881478e-17
+  },
+  {
+    "table": "windows",
+    "group": "val/high/8",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 14.086547896339324,
+    "std": 1.3706629425071546
+  },
+  {
+    "table": "windows",
+    "group": "val/high/16",
+    "metric": "groups",
+    "n": 3,
+    "mean": 55.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/high/16",
+    "metric": "frames",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/high/16",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.0909090909090909,
+    "std": 1.6996749443881478e-17
+  },
+  {
+    "table": "windows",
+    "group": "val/high/16",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 14.086547896339326,
+    "std": 1.370662942507155
+  },
+  {
+    "table": "windows",
+    "group": "val/low/1",
+    "metric": "groups",
+    "n": 3,
+    "mean": 1760.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/low/1",
+    "metric": "frames",
+    "n": 3,
+    "mean": 1760.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/low/1",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.09053030303030303,
+    "std": 0.00032803992567592184
+  },
+  {
+    "table": "windows",
+    "group": "val/low/1",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 10.81749335673029,
+    "std": 1.3516875815580593
+  },
+  {
+    "table": "windows",
+    "group": "val/low/4",
+    "metric": "groups",
+    "n": 3,
+    "mean": 440.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/low/4",
+    "metric": "frames",
+    "n": 3,
+    "mean": 1760.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/low/4",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.0909090909090909,
+    "std": 1.6996749443881478e-17
+  },
+  {
+    "table": "windows",
+    "group": "val/low/4",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 10.81749335673029,
+    "std": 1.3516875815580593
+  },
+  {
+    "table": "windows",
+    "group": "val/low/8",
+    "metric": "groups",
+    "n": 3,
+    "mean": 220.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/low/8",
+    "metric": "frames",
+    "n": 3,
+    "mean": 1760.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/low/8",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.0909090909090909,
+    "std": 1.6996749443881478e-17
+  },
+  {
+    "table": "windows",
+    "group": "val/low/8",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 10.81749335673029,
+    "std": 1.3516875815580593
+  },
+  {
+    "table": "windows",
+    "group": "val/low/16",
+    "metric": "groups",
+    "n": 3,
+    "mean": 110.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/low/16",
+    "metric": "frames",
+    "n": 3,
+    "mean": 1760.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/low/16",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.0909090909090909,
+    "std": 1.6996749443881478e-17
+  },
+  {
+    "table": "windows",
+    "group": "val/low/16",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 10.81749335673029,
+    "std": 1.3516875815580585
+  },
+  {
+    "table": "windows",
+    "group": "val/medium/1",
+    "metric": "groups",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/medium/1",
+    "metric": "frames",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/medium/1",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.09356060606060607,
+    "std": 0.0023655295448478776
+  },
+  {
+    "table": "windows",
+    "group": "val/medium/1",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 4.292669613868506,
+    "std": 1.2206420605413417
+  },
+  {
+    "table": "windows",
+    "group": "val/medium/4",
+    "metric": "groups",
+    "n": 3,
+    "mean": 220.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/medium/4",
+    "metric": "frames",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/medium/4",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.0909090909090909,
+    "std": 1.6996749443881478e-17
+  },
+  {
+    "table": "windows",
+    "group": "val/medium/4",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 4.292669613868505,
+    "std": 1.220642060541341
+  },
+  {
+    "table": "windows",
+    "group": "val/medium/8",
+    "metric": "groups",
+    "n": 3,
+    "mean": 110.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/medium/8",
+    "metric": "frames",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/medium/8",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.0909090909090909,
+    "std": 1.6996749443881478e-17
+  },
+  {
+    "table": "windows",
+    "group": "val/medium/8",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 4.292669613868506,
+    "std": 1.2206420605413428
+  },
+  {
+    "table": "windows",
+    "group": "val/medium/16",
+    "metric": "groups",
+    "n": 3,
+    "mean": 55.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/medium/16",
+    "metric": "frames",
+    "n": 3,
+    "mean": 880.0,
+    "std": 0.0
+  },
+  {
+    "table": "windows",
+    "group": "val/medium/16",
+    "metric": "accuracy",
+    "n": 3,
+    "mean": 0.0909090909090909,
+    "std": 1.6996749443881478e-17
+  },
+  {
+    "table": "windows",
+    "group": "val/medium/16",
+    "metric": "snr_mae_db",
+    "n": 3,
+    "mean": 4.292669613868506,
+    "std": 1.2206420605413417
+  }
+]

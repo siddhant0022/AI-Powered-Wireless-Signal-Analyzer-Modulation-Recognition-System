@@ -275,7 +275,7 @@ python -m pip install -r requirements.txt
 DATA_DIR=/kaggle/input/my-datasets bash reproduce.sh kaggle --epochs 60 --seeds 2026 2027 2028
 ```
 
-The [E1–E6 suite](paper/README.md) compares simulated, RadioML and mixed training, blind CFO correction, spectral features and task ablations. The smoke mode samples 512 training rows per source and retains full validation and test splits. The full GPU study fits 57 models across three seeds, including a 12-pair validation sweep. See `results_paper/_smoke/phase2/` locally or `/kaggle/working/results_paper/phase2/` on Kaggle. Each study requires a fresh output root. Set `OUT_DIR` to change it and `PYTHON_BIN` to select the interpreter. Use `--validation-only` to stop before test evaluation.
+The [E1-E6 suite](paper/README.md) compares simulated, RadioML and mixed training, blind CFO correction, spectral features and task ablations. The smoke mode samples 512 training rows per source and retains full validation and test splits. The full GPU study fits 60 models across three seeds, including a 12-pair validation sweep. See `results_paper/_smoke/phase2/` locally or `/kaggle/working/results_paper/phase2/` on Kaggle. Each study requires a fresh output root. Set `OUT_DIR` to change it and `PYTHON_BIN` to select the interpreter. Use `--validation-only` to stop before test evaluation.
 
 PowerShell alternative for dataset generation and plots on a fresh clone:
 
@@ -551,4 +551,4 @@ Yes. CPU is supported and is used automatically if CUDA is unavailable.
 
 ## Limitations
 
-The simulator approximates analog messages and propagation. RadioML measures a separate distribution. Below 0 dB the recorded simulated Stage A run achieves only 33.00% accuracy. Blind CFO correction depends on a usable fourth-power spectral peak. The cross-source and ablation runners require full-scale measurements before claiming improvement. Calibration, multi-window evaluation, the rule engine, API and dashboard remain future work. No accepted-frame accuracy target has been demonstrated.
+The simulator approximates analog messages and propagation. RadioML measures a separate distribution. Below 0 dB the recorded simulated Stage A run achieves only 33.00% accuracy. Blind CFO correction depends on a usable fourth-power spectral peak. The cross-source and ablation runners require full-scale measurements before claiming improvement. The [calibration workflow](paper/README.md#phase-3-calibration) supports MC dropout and window aggregation. The rule engine, API and dashboard remain future work. No accepted-frame accuracy target has been demonstrated.

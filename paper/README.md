@@ -20,7 +20,7 @@ python -m paper.suite --experiments E1 --validation-only --seeds 2026 2027 2028 
 
 The smoke and Kaggle defaults write to `results_paper/_smoke/phase2` and `/kaggle/working/results_paper/phase2` respectively. Use `PYTHON_BIN` to select the interpreter. The runner refuses to overwrite an existing output root. Use a fresh `OUT_DIR` for a distinct planned study. Do not rerun a frozen checkpoint to recreate figures.
 
-The smoke training sample is a fixed seed-2026 random sample of 512 training rows per source before eligibility filtering. Normal-only models exclude simulated anomalies. Full runs use all eligible training rows. Every run uses Adam, batch size 256, learning rate 0.001, weight decay 0.0001, random phase augmentation and the specified epoch count. The full default study fits 57 models and evaluates 24 selected models across three seeds. Budget GPU time accordingly. A two-epoch smoke run validates the pipeline only.
+The smoke training sample is a fixed seed-2026 random sample of 512 training rows per source before eligibility filtering. Normal-only models exclude simulated anomalies. Full runs use all eligible training rows. Every run uses Adam, batch size 256, learning rate 0.001, weight decay 0.0001, random phase augmentation and the specified epoch count. The full default study fits 60 models and evaluates 27 selected models across three seeds. Budget GPU time accordingly. A two-epoch smoke run validates the pipeline only.
 
 ## Experimental design
 
@@ -30,7 +30,7 @@ The smoke training sample is a fixed seed-2026 random sample of 512 training row
 | E2 | Modulation and SNR on RadioML | Within-source reference |
 | E3 | Simulated to RadioML and RadioML to simulated | Each model uses only its source for training and validation |
 | E4 | Both training sets concatenated after normal-frame filtering | Evaluate on each target and compare with the corresponding single-source runs |
-| E5 | Modulation only, modulation + SNR, all tasks, plain CNN, FFT toggle and CFO toggle | Seed-paired changes in percentage points |
+| E5 | Modulation only, modulation + SNR, all tasks, plain CNN, I/Q with isolated auxiliary gradients, FFT toggle and CFO toggle | Seed-paired changes in percentage points |
 | E6 | Raw and compensated all-task pipelines | AWGN versus three-tap Rayleigh and five bins of true absolute CFO on the same standard simulated rows |
 
 E3 and E4 reuse the same single-source checkpoints. E4 uses the union of both validation splits and the natural source frequencies. No RadioML fault labels are inferred. The plain model removes residual additions with depth and widths fixed. Default E5 and E6 contrasts share the all-task reference, loss weights and split. Each CFO condition trains and evaluates with its own preprocessing, so the comparison measures the complete pipeline change.
@@ -49,7 +49,7 @@ E3 and E4 reuse the same single-source checkpoints. E4 uses the union of both va
 
 New simulator archives store a signed `cfo` vector. For older archives, E6 replays the seed-2026 generator in memory and checks I/Q and label alignment on the test rows before grouping results. A mismatch aborts E6. Offsets never enter the model. The upper endpoint belongs to the last bin. The lower-CFO archive is a separate benchmark.
 
-`--use-fft` concatenates a learned projection of per-frame normalized, shifted 128-bin log magnitude with detached time features for the auxiliary heads. Modulation logits use the time branch alone. This variant combines spectral features and gradient isolation, so it cannot attribute gains solely to the FFT. The flags set the all-heads reference. E5 flips each flag independently, and E6 compares both CFO conditions. The default reference has both off.
+`--use-fft` concatenates a learned projection of per-frame normalized, shifted 128-bin log magnitude with detached time features for the auxiliary heads. Modulation logits use the time branch alone. E5 includes a seventh arm, `grad_only`, with detached time features and no FFT. Contrast it against raw I/Q to measure gradient isolation. Compare the FFT arm against `grad_only` to measure adding the spectrum while gradients remain isolated. Both use the same validation-selected auxiliary weights. Historical six-arm reports remain readable. The flags set the all-heads reference. E5 flips each flag independently, and E6 compares both CFO conditions. The default reference has both off.
 
 ## Outputs and verification
 
@@ -63,3 +63,50 @@ python -m paper.verify results_paper/_smoke/phase2
 The report command reads only stored metrics. Verification also checks checkpoint hashes and consistency between saved artifacts. The verifier cannot establish the history of an external dataset or prevent someone from deliberately copying weights to a new directory.
 
 The older `paper/run_experiment.py` and `paper/run_all.sh` presets now produce validation-only records. Their historical task names and legacy completion checks remain for compatibility. Use `python -m paper.suite` for E1–E6. The standalone `train.py` Stage A path keeps its original post-training test evaluation for existing callers. The paper runner never invokes that path.
+
+## Phase 3 calibration
+
+```bash
+# Select the Phase 2 all-heads winners for all three seeds.
+bash reproduce.sh calibrate --seeds 2026 2027 2028
+
+# After full training, point to the matching archive and study.
+DATA_DIR=/kaggle/input/my-datasets bash reproduce.sh calibrate --device cuda \
+  --phase2-dir /kaggle/working/results_paper/phase2 \
+  --out-dir /kaggle/working/results_paper/phase3
+
+# Recreate tables and plots from saved records without model inference.
+python calibration.py --report-only --out-dir results_paper/_smoke/phase3
+```
+
+The runner checks the original archive and selected checkpoint hashes. It freezes every seed's calibration before loading the test split. This is a new uncertainty evaluation of previously scored models on an already exposed benchmark. It cannot establish independence from historical test results. Each Phase 3 output root is exclusive. A started test pass cannot be repeated there.
+
+* Temperature minimizes mean NLL over deterministic validation modulation logits. The search bounds are 0.01 to 100 and include T=1. All 7,741 validation rows receive inference. Modulation metrics and tuning use 6,600 eligible normals. Anomalies have no reliable 11-class target. The test split likewise contains 6,600 normals and 1,059 anomalies.
+* Deterministic and MC metrics are reported separately. ECE uses 15 equal-width top-confidence bins. Brier is the mean sum of squared class errors. NLL is in nats. Reliability plots show occupied deterministic bins only. A model close to uniform guessing can have low ECE.
+* BatchNorm remains frozen. The deterministic trunk runs once per batch. All heads use 20 shared dropout draws with p=0.3. Average the temperature-scaled softmax probabilities, then take the largest class probability. Multiply SNR predictions by 20 to obtain dB. The SNR confidence is 1/(1 + population standard deviation in dB / 5 dB). The fixed scale gives confidence 0.5 at 5 dB of spread. It is a heuristic and is configurable with `--alpha-s`.
+* Joint confidence multiplies modulation and SNR confidence. The validation grid spans 0.10 through 0.95 in steps of 0.01. Maximize normal coverage subject to at least 90% empirical accuracy among accepted normals. Ties favor the lowest threshold. If no point qualifies, record `validation_target_met=false` and use 0.95 as a fallback. Empty accepted sets have undefined accuracy. The descriptive confidence-ranking plot includes scores outside the tuning grid. Test rankings never select the threshold.
+* `routing.csv` counts confidence-only review decisions. Low-SNR and anomaly rows overlap. The saved Phase 2 binary threshold is a separate signal, so confidence rejection is not an anomaly detection statistic.
+* The archive has no continuous recordings. The window plot uses independent normal frames grouped by exact class and SNR in stored order. Within each cell use complete 16-frame blocks for every W, discarding incomplete tails. This leaves 3,520 matched test frames. Report non-overlapping groups of 1, 4, 8 and 16 windows. The proxy cannot establish temporal performance.
+
+### Python inference
+
+```python
+import json
+from pathlib import Path
+from calibration import predict_frames, aggregate_windows
+from model import load_model_checkpoint
+from paper.protocol import digest
+
+root = Path("results_paper/_smoke")
+config = json.loads((root / "phase3/s2026/calibration_config.json").read_text())
+path = root / "phase2" / config["source"] / "best_model.pt"
+if digest(path) != config["checkpoint_sha256"]:
+    raise ValueError("Wrong checkpoint for calibration")
+model, _ = load_model_checkpoint(path)
+model.eval().requires_grad_(False)
+# frames contains 16 consecutive unit-power I/Q frames shaped (16, 2, 128).
+prediction = predict_frames(model, frames, config)
+p, snr_db = aggregate_windows(prediction["probabilities"], prediction["snr_mean_db"], 16)
+```
+
+Use the same model, seed, batch layout and runtime for exact replay. The API returns separate confidence flags, binary anomaly probabilities and five conditional type probabilities. Window aggregation takes complete consecutive groups from one recording. The single-frame threshold has not been calibrated for aggregated windows.

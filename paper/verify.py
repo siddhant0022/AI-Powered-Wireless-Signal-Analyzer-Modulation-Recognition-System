@@ -30,6 +30,8 @@ def verify(out):
     selected = read(out / "selected.json")
     experiments = set(config["experiments"])
     runs = plan(experiments, config["use_fft"], config["cfo_compensate"])
+    if "grad_only" not in config["runs"]:  # Six-arm reports saved before Phase 3
+        runs.pop("grad_only", None)
     require(set(runs) == set(selected), "Missing or unexpected experiment")
     chosen = {out / f for folders in selected.values() for f in folders}
     for marker in ("frozen.json", "test_started.json", "test_metrics.json"):
@@ -123,7 +125,7 @@ def verify(out):
     if "E5" in experiments:
         contrasts = read(out / "E5_ablation.json")
         with (out / "E5_ablation.csv").open(newline="") as stream:
-            require(len(list(csv.DictReader(stream))) == len(contrasts) == 6, "Incomplete E5 table")
+            require(len(list(csv.DictReader(stream))) == len(contrasts) == 6 + int("grad_only" in runs), "Incomplete E5 table")
         for row in contrasts:
             if row["compared_with"]:
                 delta = [100*(records[row["model"], SIM, seed]["accuracy"] -

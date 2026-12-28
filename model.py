@@ -70,7 +70,7 @@ class ResBlock(nn.Module):
 class MultiTaskCNN(nn.Module):
     def __init__(self, n_mod=11, use_snr=False, widths=(32, 64, 128), dropout=0.3,
                  snr_loss_beta=1.0, use_anomaly=False, use_anomaly_type=False,
-                 use_fft=False, residual=True, cfo_compensate=False):
+                 use_fft=False, residual=True, cfo_compensate=False, isolate_aux=None):
         super().__init__()
         if snr_loss_beta <= 0:
             raise ValueError("snr_loss_beta must be positive")
@@ -78,6 +78,8 @@ class MultiTaskCNN(nn.Module):
             raise ValueError("use_anomaly_type requires use_anomaly=True")
         w1, w2, w3 = widths
         self.use_fft = use_fft
+        # Historical FFT checkpoints detached auxiliary gradients implicitly.
+        self.isolate_aux = use_fft if isolate_aux is None else isolate_aux
         self.residual = residual
         self.cfo_compensate = cfo_compensate
         self.n_mod = n_mod
@@ -121,19 +123,28 @@ class MultiTaskCNN(nn.Module):
             nn.Linear(aux, 5) if use_anomaly_type else None
         )
 
-    def forward(self, x):
+    def encode(self, x):
+        """Compute deterministic pre-dropout features once per batch in eval mode."""
         if self.cfo_compensate:
             x = compensate_cfo(x)
         features = self.features(x)
         pooled = torch.cat((features.mean(dim=-1), features.amax(dim=-1)), dim=1)
-        shared = self.shared(pooled)
-        logits = self.modulation_head(shared)
+        embedding = self.shared[1](self.shared[0](pooled))
+        spectral = None
         if self.use_fft:
             z = torch.complex(x[:, 0], x[:, 1])
             bins = torch.fft.fftshift(torch.fft.fft(z, n=128, norm="ortho"), dim=-1)
             spectrum = nn.functional.layer_norm(torch.log1p(bins.abs()), (128,))
-            # Keep auxiliary gradients out of the modulation backbone in this ablation.
-            shared = torch.cat((shared.detach(), self.spectrum(spectrum)), dim=1)
+            spectral = self.spectrum(spectrum)
+        return embedding, spectral
+
+    def heads(self, embedding, spectral):
+        shared = self.shared[2](embedding)
+        logits = self.modulation_head(shared)
+        if self.isolate_aux:
+            shared = shared.detach()
+        if spectral is not None:
+            shared = torch.cat((shared, spectral), dim=1)
         if self.use_anomaly:
             outputs = {
                 "mod_logits": logits,
@@ -147,6 +158,9 @@ class MultiTaskCNN(nn.Module):
         if not self.use_snr:
             return logits
         return logits, self.snr_head(shared)
+
+    def forward(self, x):
+        return self.heads(*self.encode(x))
 
     def predict_snr_db(self, x):
         """Return SNR predictions in dB for an SNR-enabled model."""
@@ -162,6 +176,7 @@ class MultiTaskCNN(nn.Module):
         """Return the constructor options needed to recreate this model."""
         return {
             "use_fft": self.use_fft,
+            "isolate_aux": self.isolate_aux,
             "residual": self.residual,
             "cfo_compensate": self.cfo_compensate,
             "n_mod": self.n_mod,

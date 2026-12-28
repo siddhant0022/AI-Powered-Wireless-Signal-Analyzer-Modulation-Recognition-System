@@ -136,6 +136,7 @@ def fit(folder, config, train, val):
     if not anomaly:
         train = subset(train, (train["anomaly"] == 0) & (train["mod"] >= 0))
     model = MultiTaskCNN(use_snr=snr, use_anomaly=anomaly, use_anomaly_type=anomaly,
+                         isolate_aux=config.get("isolate_aux"),
                          use_fft=config["use_fft"], residual=config["residual"],
                          cfo_compensate=config["cfo_compensate"],
                          snr_loss_beta=config["snr_loss_beta"]).to(device)
