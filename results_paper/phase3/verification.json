@@ -1,0 +1,19 @@
+{
+  "phase2": {
+    "fits": 60,
+    "frozen": 27,
+    "checkpoint_target_pairs": 36,
+    "summary_rows": 4932,
+    "table_rows": 245,
+    "figures": 9
+  },
+  "phase3_seeds": [
+    2026,
+    2027,
+    2028
+  ],
+  "phase3_figures": 9,
+  "summary_rows": 102,
+  "rmse_db": null,
+  "reason": "No per-frame errors or residual second moment in the export."
+}

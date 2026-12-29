@@ -2,6 +2,33 @@
 
 Run from the project root after installing `requirements.txt`. Both archives must be in `DATA_DIR` for the full suite. Use the original standard-CFO `signal_dataset.npz` and the converted `radioml_2016a.npz`. The converter uses the simulator's class IDs, regardless of the key order in the source pickle.
 
+## Verified 60-epoch study
+
+Seeds 2026, 2027 and 2028 used fixed splits. Entries show mean ± sample standard deviation. The API selects the calibrated all-heads reference with the highest validation score, seed 2026 at epoch 58. Weights and dataset archives are ignored by Git. A clone without any weights runs in initialized preview mode.
+
+| Test measure | Result |
+|---|---:|
+| Simulated modulation, 6,600 normals | 54.83333 ± 0.53160% |
+| SNR MAE | 3.14733 ± 0.27049 dB |
+| Binary ROC-AUC / F1 | 0.94010 ± 0.00235 / 0.73614 ± 0.00563 |
+| Five-type accuracy on 1,059 anomalies | 81.39754 ± 0.24983% |
+| RadioML, two heads | 62.67677 ± 0.19895% |
+| Accuracy on accepted normals | 91.06372 ± 0.42079% |
+| Normal coverage | 44.27778 ± 1.00382% |
+
+Each seed met the 90% accepted-accuracy target on simulated normal single frames. The confidence gate alone sent 86.20780 ± 1.08634% of sub-0 dB frames and 80.95688 ± 0.42580% of anomalies to review. The dashboard gives fault rules priority. Its multi-window decisions have no separate coverage guarantee.
+
+| Warm CPU analysis | Median (ms) | P95 (ms) | Max (ms) |
+|---|---:|---:|---:|
+| 1 | 10.306 | 13.144 | 14.495 |
+| 100 | 68.756 | 81.552 | 83.828 |
+
+Times are per request for 1 or 100 frames with 20 dropout draws over ten calls, excluding startup, parsing and HTTP. See the [benchmark](../results_paper/phase2/cpu_benchmark.json) and [eight demo responses](../results_paper/phase3/service.json).
+
+- [IEEE manuscript](../paper/manuscript.pdf) · [Markdown](../paper/manuscript.md) · [Defense guide](../paper/VIVA_QA.md)
+- [Full precision by seed](../results_paper/phase3/publication_metrics.csv) · [E1–E6 summary](../results_paper/phase2/summary.csv) · [Paired ablations](../results_paper/phase2/E5_ablation.csv) · [Channel and CFO figure](../results_paper/phase2/figures/E6_sensitivity.png)
+- [Calibration](../results_paper/phase3/metrics.csv) · [Routing](../results_paper/phase3/routing.csv) · [Windows](../results_paper/phase3/windows.csv) · [Seed 2026 reliability](../results_paper/phase3/s2026/reliability.png) · [Signal examples](../plots/02_modulation_gallery.png)
+
 ## Entry points
 
 ```bash
@@ -97,7 +124,7 @@ from calibration import predict_frames, aggregate_windows
 from model import load_model_checkpoint
 from paper.protocol import digest
 
-root = Path("results_paper/_smoke")
+root = Path("results_paper")
 config = json.loads((root / "phase3/s2026/calibration_config.json").read_text())
 path = root / "phase2" / config["source"] / "best_model.pt"
 if digest(path) != config["checkpoint_sha256"]:
@@ -110,3 +137,19 @@ p, snr_db = aggregate_windows(prediction["probabilities"], prediction["snr_mean_
 ```
 
 Use the same model, seed, batch layout and runtime for exact replay. The API returns separate confidence flags, binary anomaly probabilities and five conditional type probabilities. Window aggregation takes complete consecutive groups from one recording. The single-frame threshold has not been calibrated for aggregated windows.
+
+
+## Audit the imported study
+
+Use the original Version 4 simulated archive in data and the exported weights at their recorded paths. The thresholds were fitted locally after the Kaggle export. These commands verify hashes and recompute summaries without scoring test frames again.
+
+~~~bash
+python checks.py --calibration-dir results_paper/phase3
+python -m paper.audit
+cd paper
+tectonic manuscript.tex
+~~~
+
+The [verification record](../results_paper/phase3/verification.json) covers 60 fits, 27 frozen models, 36 model-target pairs and 18 study figures. The [selected paths](../results_paper/phase2/selected.json) identify each run. Derived accuracy, review, coverage and recall values use percent, paired differences use percentage points and SNR error uses dB. ROC-AUC, F1 and calibration scores retain native units. Normal SNR bins have equal counts. Type accuracy divides the confusion trace by all true anomalies. No residual second moments were saved, so RMSE is unavailable.
+
+Inspect the [E1 modulation matrix](../results_paper/phase2/figures/E1_modulation_confusion.png), [type matrix](../results_paper/phase2/figures/E1_type_confusion.png), [E5 comparison](../results_paper/phase2/figures/E5_comparison.png), [coverage](../results_paper/phase3/s2026/coverage.png) and [window curves](../results_paper/phase3/s2026/windows.png). The last two plots show seed 2026.

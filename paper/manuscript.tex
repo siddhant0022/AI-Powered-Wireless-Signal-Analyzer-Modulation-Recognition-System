@@ -1,0 +1,414 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,graphicx,booktabs}
+\title{AI-Powered Wireless Signal Analyzer and Modulation Recognition System}
+\author{\IEEEauthorblockN{Siddhant Gupta, Shreyash Dwivedi, Ankit Tirkey}
+\IEEEauthorblockA{Department of VLSI and Communication Technology (ECE-ACT)\\ Galgotias College of Engineering and Technology, Greater Noida, India\\ Advisor: Dr. Deepika Rajpoot}}
+\providecommand{\arraybackslash}{\let\\\tabularnewline}
+\newsavebox{\metricbox}
+\newcommand{\metrictable}[1]{\sbox{\metricbox}{#1}%
+\ifdim\wd\metricbox>\columnwidth\resizebox{\columnwidth}{!}{\usebox{\metricbox}}%
+\else\usebox{\metricbox}\fi}
+\setlength{\intextsep}{7pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{9pt plus 1pt minus 1pt}
+\begin{document}
+\maketitle
+
+\begin{abstract}A 128-sample radio frame can contain too little evidence for a reliable modulation label. We evaluated a residual network that also estimates signal-to-noise ratio (SNR) and identifies five simulated faults. On normal simulated test frames, modulation accuracy was 54.83 $\pm$ 0.53\% across three training seeds. Binary anomaly ROC-AUC was 0.940 $\pm$ 0.002. A validation-selected confidence gate retained 44.28 $\pm$ 1.00\% of normal frames at 91.06 $\pm$ 0.42\% accuracy. A two-task RadioML model achieved 62.68 $\pm$ 0.20\% in domain and 25.85 $\pm$ 1.83\% on simulated frames. These results quantify the cost of selective reporting and the sensitivity of short-frame recognition to the data source.\end{abstract}
+
+\begin{IEEEkeywords}Automatic modulation classification, signal diagnostics, selective prediction, uncertainty calibration.\end{IEEEkeywords}
+
+\section{Introduction}
+
+A closed-set automatic modulation classifier must choose a label even when a frame contains interference or an unfamiliar waveform. For an operator, a plausible label on a clipped capture can be less useful than a warning to adjust gain. A useful analyzer should distinguish evidence about the waveform from evidence about measurement quality.
+
+We make four contributions. First, we pair an eleven-class classifier with continuous SNR and two anomaly heads. Second, we separate gradient isolation from spectral features in a seven-arm ablation and measure transfer in both directions across datasets. Third, we select an abstention threshold on validation data and test its coverage cost. Fourth, we integrate model scores and measurable signal properties into an inspectable decision sequence with a browser interface.
+
+\section{Related Work}
+
+O'Shea et al. \cite{r1} studied radio classification with simulated and over-the-air data. Our cross-source tests isolate transfer between two generated corpora and leave receiver validation open. He and Zeng \cite{r2} combine complex-valued processing, bidirectional recurrence and attention in CCLDNN. Zheng et al. \cite{r3} cast SNR estimation as classification. Our SNR head instead predicts a continuous value alongside modulation. Our controlled comparison holds convolutional widths fixed while changing auxiliary supervision.
+
+Thakur and Imtiaz \cite{r4} study binary transformer detection of BPSK under RF impairments and mixtures. Here the binary target is the presence of a simulated fault. Different labels, channel models and splits preclude a direct ranking. We use temperature scaling following Guo et al. \cite{r5} and dropout sampling motivated by Gal and Ghahramani \cite{r6}. Their combination requires an empirical check because averaging probabilities changes the predictor.
+
+Table I compares the reported tasks. A dash means the study did not establish that capability in the comparison. Calibration here means post-hoc probability calibration. Joint SNR requires simultaneous modulation and SNR outputs.
+
+\begin{table*}[!t]\centering\caption{Comparative literature matrix}\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.14}\begin{tabular}{@{}p{0.182\linewidth}p{0.153\linewidth}p{0.165\linewidth}p{0.085\linewidth}p{0.099\linewidth}p{0.116\linewidth}p{0.1\linewidth}@{}}\toprule \raggedright\arraybackslash Study & \raggedright\arraybackslash Architecture & \raggedright\arraybackslash Data & \raggedright\arraybackslash Joint SNR & \raggedright\arraybackslash Faults & \raggedright\arraybackslash Calibration & \raggedright\arraybackslash Rules/UI\\\midrule \raggedright\arraybackslash O'Shea et al. \cite{r1} (2018) & \raggedright\arraybackslash Residual CNN & \raggedright\arraybackslash Simulation and over-the-air & \raggedright\arraybackslash --- & \raggedright\arraybackslash --- & \raggedright\arraybackslash --- & \raggedright\arraybackslash ---\\
+\raggedright\arraybackslash He and Zeng \cite{r2} (2024) & \raggedright\arraybackslash CCLDNN with attention & \raggedright\arraybackslash RadioML 2016.10A & \raggedright\arraybackslash --- & \raggedright\arraybackslash --- & \raggedright\arraybackslash --- & \raggedright\arraybackslash ---\\
+\raggedright\arraybackslash Zheng et al. \cite{r3} (2024) & \raggedright\arraybackslash CNN classification & \raggedright\arraybackslash Simulated channels & \raggedright\arraybackslash SNR only & \raggedright\arraybackslash --- & \raggedright\arraybackslash --- & \raggedright\arraybackslash ---\\
+\raggedright\arraybackslash Thakur and Imtiaz \cite{r4} (2026) & \raggedright\arraybackslash Binary transformer & \raggedright\arraybackslash RadioML 2018.01A & \raggedright\arraybackslash --- & \raggedright\arraybackslash --- & \raggedright\arraybackslash --- & \raggedright\arraybackslash ---\\
+\raggedright\arraybackslash Proposed system & \raggedright\arraybackslash Residual 1D CNN & \raggedright\arraybackslash Simulation and RadioML 2016.10A & \raggedright\arraybackslash Yes & \raggedright\arraybackslash Binary + five types & \raggedright\arraybackslash Temperature and MC audit & \raggedright\arraybackslash Nine rules, web UI\\\bottomrule\end{tabular}\end{table*}
+
+\section{Dataset \& Baseband Signal Model}
+
+\subsection{Channel order and normalization}
+
+Let N = 128, with sample indices from 0 through N$-$1. The simulator rotates a clean complex waveform before filtering. Normalized CFO is uniform over $\pm$0.01 cycles per sample. The independent initial phase is uniform over one turn. Define average power and the rotated sequence by
+
+\begin{equation}
+P(x)=\frac1N\sum_{n=0}^{N-1}|x_n|^2,\quad u_n=x_n e^{j(2\pi\Delta f n+\phi)}.
+\end{equation}
+
+For the additive white Gaussian noise (AWGN) branch set v = u. The fading branch uses a centered three-tap convolution with zero extension. For independent standard normal draws G and H,
+
+\begin{equation}
+\begin{aligned}d_\ell&=\frac{e^{-\ell}}{\sum_{k=0}^2e^{-k}},\quad h_\ell=\sqrt{d_\ell/2}(G_\ell+jH_\ell),\\ v_n&=\sum_{\ell=0}^2h_\ell u_{n+1-\ell}.\end{aligned}
+\end{equation}
+
+Given nominal SNR s in dB, independent standard normal noise components yield the received samples
+
+\begin{equation}
+y_n=\frac{v_n}{\sqrt{P(v)}+10^{-12}}+\sqrt{\frac{10^{-s/10}}2}(G'_n+jH'_n).
+\end{equation}
+
+Let r denote the received sequence after any fault injection. Dataset cleaning retains finite frames with RMS above the specified floor and stores two real channels. The service uses a stricter power floor.
+
+\begin{equation}
+\begin{aligned}z_n&=\frac{r_n}{\sqrt{P(r)}},\quad P(z)=1,\\ &\begin{cases}\sqrt{P(r)}>10^{-6}&\text{archive},\\P(r)>10^{-6}&\text{service}.\end{cases}\end{aligned}
+\end{equation}
+
+\subsection{Fault construction and quality labels}
+
+The first three generators act on y after noise addition. A tone with nominal jammer-to-signal ratio J in dB has independent uniform frequency and phase. The amplitude refers to the unit-power signal before receiver noise.
+
+\begin{equation}
+\begin{aligned}r_n&=y_n+10^{J/20}e^{j(2\pi f_j n+\theta)},\\ J&\sim U(0,10),\ f_j\sim U(-0.45,0.45),\ \theta\sim U(0,2\pi).\end{aligned}
+\end{equation}
+
+For clipping, define the component peak a and saturation function D. Each frame shares one random limit across both channels.
+
+\begin{equation}
+\begin{aligned}a&=\max_n\max(|\Re y_n|,|\Im y_n|),\quad L=c_l a,\\ c_l&\sim U(0.25,0.60),\quad D(t)=\min(L,\max(-L,t)),\\r_n&=D(\Re y_n)+jD(\Im y_n).\end{aligned}
+\end{equation}
+
+Impulses share a probability and amplitude per frame, with independent masks and Gaussian components across samples.
+
+\begin{equation}
+\begin{aligned}r_n&=y_n+A b_n(G_n+jH_n),\quad b_n\sim{\rm Bernoulli}(p),\\p&\sim U(0.03,0.10),\quad A\sim U(4,10).\end{aligned}
+\end{equation}
+
+The other two classes replace the transmitted waveform before channel processing. For OFDM, independent integers q are uniform on 0 through 3. A random crop spans concatenated 16-sample blocks without a cyclic prefix. For block b and offset m from 0 through 15,
+
+\begin{equation}
+x_{16b+m}=\frac14\sum_{k=0}^{15}e^{j(\pi q_{bk}/2+\pi/4)}e^{j2\pi km/16}.
+\end{equation}
+
+The chirp sweeps from a uniform negative starting frequency toward a uniform positive endpoint specified at sample N.
+
+\begin{equation}
+\begin{aligned}x_n&=\exp\left[j2\pi\left(f_0n+\frac{f_1-f_0}{2N}n^2\right)\right],\\ f_0&\sim U(-0.4,0),\quad f_1\sim U(0,0.4).\end{aligned}
+\end{equation}
+
+Quality uses the nominal SNR in the archive and the estimated SNR in the service. The same boundaries apply to both.
+
+\begin{equation}
+Q(s)=\begin{cases}\text{Poor}&s<0,\\\text{Fair}&0\le s<10,\\\text{Good}&s\ge10.\end{cases}
+\end{equation}
+
+\begin{table}[!t]\centering\caption{Simulated dataset and anomaly specification}\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.14}\begin{tabular}{@{}p{0.256\linewidth}p{0.698\linewidth}@{}}\toprule \raggedright\arraybackslash Field & \raggedright\arraybackslash Archive or generation details\\\midrule \raggedright\arraybackslash Frames & \raggedright\arraybackslash 51,500 total, 44,000 normal and 7,500 anomalous. Each frame has 2 $\times$ 128 real values.\\
+\raggedright\arraybackslash 11 classes & \raggedright\arraybackslash BPSK, QPSK, 8PSK, QAM16, QAM64, PAM4, GFSK, CPFSK, WBFM, AM-DSB, AM-SSB.\\
+\raggedright\arraybackslash Normal grid & \raggedright\arraybackslash 100 per class, SNR and channel. 20 SNRs from -20 to +18 dB in 2 dB steps. AWGN or three-tap Rayleigh.\\
+\raggedright\arraybackslash Quality & \raggedright\arraybackslash Poor 25,661, Fair 12,853, Good 12,986.\\
+\raggedright\arraybackslash Tone (1,500) & \raggedright\arraybackslash Continuous jammer with 0--10 dB nominal JSR.\\
+\raggedright\arraybackslash Clip (1,500) & \raggedright\arraybackslash Component saturation at 25--60\% of peak.\\
+\raggedright\arraybackslash Impulse (1,500) & \raggedright\arraybackslash Bernoulli probability 0.03--0.10, scale 4--10.\\
+\raggedright\arraybackslash OFDM (1,500) & \raggedright\arraybackslash 16 QPSK subcarriers, no cyclic prefix.\\
+\raggedright\arraybackslash Chirp (1,500) & \raggedright\arraybackslash Linear sweep across zero frequency.\\
+\raggedright\arraybackslash Partition & \raggedright\arraybackslash 36,100 train, 7,741 validation, 7,659 test.\\
+\raggedright\arraybackslash 12 checks passed & \raggedright\arraybackslash Shape, finiteness, power, ID range, SNR bounds, modulation inventory, fault inventory, flag consistency, unknown-ID eligibility, split partition, quality mapping and balance.\\\bottomrule\end{tabular}\end{table}
+
+Table II counts all quality labels, including anomalies. The nominal SNR does not include injected interference power. RadioML 2016.10A conversion maps class names to the same IDs, normalizes I/Q and retains SNR. Its 220,000 frames split into 154,000 training, 33,000 validation and 33,000 test examples. RadioML contributes no fault supervision.
+
+\section{Proposed System Architecture}
+
+\subsection{Shared representation and masked objectives}
+
+Table III gives the four-head reference. Each residual block applies a same-width convolution, batch normalization (BN), ReLU, a second convolution and BN, then adds the input before the final ReLU. All convolutions preserve length, omit bias and use unit stride. Pooling halves the time axis.
+
+\begin{table}[!t]\centering\caption{MultiTaskCNN reference and training settings}\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.14}\begin{tabular}{@{}p{0.212\linewidth}p{0.515\linewidth}p{0.21\linewidth}@{}}\toprule \raggedright\arraybackslash Stage & \raggedright\arraybackslash Operation & \raggedright\arraybackslash Output per frame\\\midrule \raggedright\arraybackslash Input & \raggedright\arraybackslash I/Q channels & \raggedright\arraybackslash 2 $\times$ 128\\
+\raggedright\arraybackslash Stem & \raggedright\arraybackslash Conv 2 $\to$ 32, kernel 7, BN, ReLU & \raggedright\arraybackslash 32 $\times$ 128\\
+\raggedright\arraybackslash Block 1 & \raggedright\arraybackslash Two kernel-5 convolutions & \raggedright\arraybackslash 32 $\times$ 128\\
+\raggedright\arraybackslash Pool 1 & \raggedright\arraybackslash Max, size and stride 2 & \raggedright\arraybackslash 32 $\times$ 64\\
+\raggedright\arraybackslash Transition & \raggedright\arraybackslash Conv 32 $\to$ 64, kernel 5, BN, ReLU & \raggedright\arraybackslash 64 $\times$ 64\\
+\raggedright\arraybackslash Block 2 & \raggedright\arraybackslash Two kernel-5 convolutions & \raggedright\arraybackslash 64 $\times$ 64\\
+\raggedright\arraybackslash Pool 2 & \raggedright\arraybackslash Max, size and stride 2 & \raggedright\arraybackslash 64 $\times$ 32\\
+\raggedright\arraybackslash Transition & \raggedright\arraybackslash Conv 64 $\to$ 128, kernel 3, BN, ReLU & \raggedright\arraybackslash 128 $\times$ 32\\
+\raggedright\arraybackslash Block 3 & \raggedright\arraybackslash Two kernel-3 convolutions & \raggedright\arraybackslash 128 $\times$ 32\\
+\raggedright\arraybackslash Pool 3 & \raggedright\arraybackslash Max, size and stride 2 & \raggedright\arraybackslash 128 $\times$ 16\\
+\raggedright\arraybackslash Readout & \raggedright\arraybackslash Global mean and max, concatenate & \raggedright\arraybackslash 256\\
+\raggedright\arraybackslash Shared & \raggedright\arraybackslash Dense 256 $\to$ 128, ReLU, dropout 0.3 & \raggedright\arraybackslash 128\\
+\raggedright\arraybackslash Modulation & \raggedright\arraybackslash Linear 128 $\to$ 11 & \raggedright\arraybackslash 11 logits\\
+\raggedright\arraybackslash SNR & \raggedright\arraybackslash Linear 128 $\to$ 64, ReLU, linear 64 $\to$ 1 & \raggedright\arraybackslash 1 scaled SNR\\
+\raggedright\arraybackslash Detection & \raggedright\arraybackslash Linear 128 $\to$ 1 & \raggedright\arraybackslash 1 logit\\
+\raggedright\arraybackslash Type & \raggedright\arraybackslash Linear 128 $\to$ 5 & \raggedright\arraybackslash 5 logits\\
+\raggedright\arraybackslash Parameters & \raggedright\arraybackslash Trainable reference total & \raggedright\arraybackslash 229,522\\
+\raggedright\arraybackslash Optimizer & \raggedright\arraybackslash Adam, fixed LR 0.001, decay 0.0001 & \raggedright\arraybackslash Batch 256\\
+\raggedright\arraybackslash Training & \raggedright\arraybackslash Seeds 2026, 2027 and 2028 & \raggedright\arraybackslash 60 epochs\\
+\raggedright\arraybackslash Weights & \raggedright\arraybackslash Mod, SNR, binary, type & \raggedright\arraybackslash 1, 0.5, 1, 1\\\bottomrule\end{tabular}\end{table}
+
+Let B be a minibatch, M its normal indices and A its anomaly indices. Angle brackets denote the mean over a specified subset, defined as zero for an empty mask. Write CE for cross-entropy on logits. Modulation logits z, normalized SNR output u and type logits t yield
+
+\begin{equation}
+\begin{aligned}L_m&=\langle {\rm CE}(z_i,y_i)\rangle_M,\\L_s&=\langle \rho(u_i-s_i/20)\rangle_M,\\ \rho(e)&=\begin{cases}e^2/2&|e|<1,\\|e|-1/2&\text{otherwise},\end{cases}\\ L_t&=\langle {\rm CE}(t_i,d_i-1)\rangle_A.\end{aligned}
+\end{equation}
+
+Here y denotes the class index and d is the stored fault ID from 1 to 5. The binary logit gives sigmoid probability q. The positive weight w is the ratio of normal to anomalous training counts. For binary labels a,
+
+\begin{equation}
+L_b=-\langle w a_i\log q_i+(1-a_i)\log(1-q_i)\rangle_B.
+\end{equation}
+
+\begin{equation}
+\begin{aligned}\mathcal L_{\rm total}&=L_m+\lambda_{\rm snr} L_s+\lambda_{\rm anom} L_b+L_t,\\(\lambda_{\rm snr},\lambda_{\rm anom})&=(0.5,1).\end{aligned}
+\end{equation}
+
+The grid search selected one weight pair by averaging validation scores over seeds. The isolation control stops auxiliary gradients at the shared dropout output. The FFT variant adds a 64-dimensional projection of a shifted orthonormal FFT after log-one-plus magnitude and layer normalization. This produces 192 auxiliary inputs and leaves the modulation head unchanged.
+
+\subsection{Optional blind carrier correction}
+
+For a normalized frame z, let M = 1,024 denote FFT length and t the smallest positive normal floating-point value. Scale before taking the fourth power. The peak search uses magnitude and wraps neighboring indices modulo M.
+
+\begin{equation}
+\begin{aligned}a&=\max(t,\max_n |z_n|),\\D_k&=\left|\sum_{n=0}^{127}(z_n/a)^4e^{-j2\pi kn/M}\right|,\quad k_0=\arg\max_k D_k.\end{aligned}
+\end{equation}
+
+Set L, P and R to the left, peak and right magnitudes. With machine epsilon in the denominator, the fitted offset in bins is
+
+\begin{equation}
+\delta=\operatorname{clip}_{[-0.5,0.5]}\left(\frac{R-L}{2\max(2P-L-R,\epsilon)}\right).
+\end{equation}
+
+\begin{equation}
+\begin{aligned}\widehat{\Delta f}&=\frac14\left[\left(\frac{k_0+\delta}{M}+\frac12\right)\bmod 1-\frac12\right],\\ z'_n&=z_n\exp(-j2\pi\widehat{\Delta f}\,n).\end{aligned}
+\end{equation}
+
+The estimate lies in the half-open interval from -0.125 to +0.125 cycles/sample. This range covers the simulated CFO, although weak fourth-power lines can give spurious peaks. Initial phase remains unknown.
+
+\subsection{Temperature, dropout and calibration scores}
+
+For deterministic modulation logits z on validation normals V, optimize log temperature with bounded scalar minimization. The implementation compares the interior result, both endpoints and log temperature zero, keeping the smallest NLL.
+
+\begin{equation}
+\begin{aligned}p_i(T)&=\operatorname{softmax}(z_i/T),\\ T^*&=\exp\left(\arg\min_{|t|\le\log100}\langle-\log p_{i,y_i}(e^t)\rangle_V\right).\end{aligned}
+\end{equation}
+
+The deterministic encoder runs once per batch. With BN frozen, R = 20 dropout masks at probability 0.3 feed all heads. Each stochastic SNR output u is converted to dB before computing its population spread. Omitting the frame index,
+
+\begin{equation}
+\begin{aligned}\bar p&=R^{-1}\sum_{r=1}^R\operatorname{softmax}(z^{(r)}/T^*),\\ \mu_s&=R^{-1}\sum_r20u^{(r)},\quad \sigma_s^2=R^{-1}\sum_r(20u^{(r)}-\mu_s)^2.\end{aligned}
+\end{equation}
+
+Predictive entropy in nats can be derived from this distribution, taking zero log zero as zero. We give the definition for interpretation only. The implementation neither logs entropy nor uses it for routing.
+
+\begin{equation}
+H(\bar p)=-\sum_{c=1}^{11}\bar p_c\log\bar p_c.
+\end{equation}
+
+\begin{equation}
+\begin{aligned}C_{\rm mod}&=\max_c\bar p_c,\quad C_{\rm snr}=(1+\sigma_s/5)^{-1},\\ C&=C_{\rm mod} C_{\rm snr}.\end{aligned}
+\end{equation}
+
+The fixed 5 dB scale halves the SNR factor at that spread. C ranks frames. For calibration metrics use the class distribution p directly, either deterministic or averaged. On n normal examples set confidence g to the maximum class probability and h to the indicator of a correct top label. The 15 equal-width bins include confidence one in the final bin.
+
+\begin{equation}
+\begin{aligned}B_b&=\{i:\min(\lfloor15g_i\rfloor,14)=b\},\quad b=0,\ldots,14,\\{\rm ECE}&=\sum_{b:\,|B_b|>0}\frac{|B_b|}{n}\left|\langle h_i-g_i\rangle_{B_b}\right|.\end{aligned}
+\end{equation}
+
+\begin{equation}
+{\rm Brier}=\frac1n\sum_{i=1}^n\sum_{c=1}^{11}(p_{ic}-{\bf1}\{y_i=c\})^2.
+\end{equation}
+
+Reported NLL averages the negative natural logarithm of the correct-class probability with a floating-point lower bound. The Brier score sums across classes before averaging examples.
+
+\subsection{Selective prediction and recording aggregation}
+
+For normal indices in the evaluated split define the accepted set below. Accuracy is undefined for an empty set.
+
+\begin{equation}
+\begin{aligned}A_\tau&=\{i:C_i\ge\tau\},\quad {\rm Cov}(\tau)=|A_\tau|/n,\\{\rm Acc}_{\rm sel}(\tau)&=|A_\tau|^{-1}\sum_{i\in A_\tau}h_i.\end{aligned}
+\end{equation}
+
+\begin{equation}
+\tau^*=\min\arg\max_{\substack{\tau\in\{0.10,0.11,\ldots,0.95\}\\ |A_\tau|>0,\ {\rm Acc}_{\rm sel}(\tau)\ge0.90}}{\rm Cov}(\tau).
+\end{equation}
+
+Only validation normals enter threshold selection. If no candidate qualifies, the implementation records failure and uses 0.95. All three validation seeds found feasible points. We report test coverage and selective accuracy at each frozen threshold.
+
+Across W complete windows the service averages probabilities and SNR means. It combines within-window spread and between-window variation before applying the same confidence formula.
+
+\begin{equation}
+\begin{aligned}p_W&=W^{-1}\sum_w\bar p_w,\quad \mu_W=W^{-1}\sum_w\mu_{s,w},\\ \sigma_W^2&=W^{-1}\sum_w[\sigma_{s,w}^2+(\mu_{s,w}-\mu_W)^2],\\C_W&=\max_c p_{W,c}/(1+\sigma_W/5).\end{aligned}
+\end{equation}
+
+Disagreement can reduce the top probability, and SNR variability can reduce the second factor. Additional windows therefore need not increase confidence. The recording label is the largest component of the averaged probability vector before fault suppression.
+
+\begin{table*}[!t]\centering\caption{Validation-calibrated thresholds and deterministic priority engine for seed 2026}\footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.14}\begin{tabular}{@{}p{0.052\linewidth}p{0.392\linewidth}p{0.125\linewidth}p{0.378\linewidth}@{}}\toprule \raggedright\arraybackslash Rule & \raggedright\arraybackslash First matching condition & \raggedright\arraybackslash Status & \raggedright\arraybackslash Operator action\\\midrule \raggedright\arraybackslash 1 & \raggedright\arraybackslash Input error or nonfinite SNR, confidence or threshold & \raggedright\arraybackslash Invalid & \raggedright\arraybackslash Recapture at least 128 finite samples with usable power.\\
+\raggedright\arraybackslash 2 & \raggedright\arraybackslash Tone label or spectral PAPR $>$ 97.42$\times$ & \raggedright\arraybackslash Anomaly & \raggedright\arraybackslash Inspect the peak bin, notch the tone or change channel.\\
+\raggedright\arraybackslash 3 & \raggedright\arraybackslash Clipping label or clipping fraction $>$ 1.56\% & \raggedright\arraybackslash Anomaly & \raggedright\arraybackslash Reduce RF or IF gain or increase attenuation.\\
+\raggedright\arraybackslash 4 & \raggedright\arraybackslash Impulse label or excess kurtosis $>$ 2.79 & \raggedright\arraybackslash Anomaly & \raggedright\arraybackslash Check switching transients, blank impulses or apply a median filter.\\
+\raggedright\arraybackslash 5 & \raggedright\arraybackslash OFDM or chirp label & \raggedright\arraybackslash Anomaly & \raggedright\arraybackslash Inspect the wideband spectrum and signal protocol.\\
+\raggedright\arraybackslash 6 & \raggedright\arraybackslash Joint confidence $<$ 0.39 & \raggedright\arraybackslash Needs Review & \raggedright\arraybackslash Acquire more windows or improve link margin.\\
+\raggedright\arraybackslash 7 & \raggedright\arraybackslash Estimated SNR $<$ 0 dB & \raggedright\arraybackslash OK (Low SNR) & \raggedright\arraybackslash Average windows or improve received signal power.\\
+\raggedright\arraybackslash 8 & \raggedright\arraybackslash Estimated SNR from 0 to below 10 dB & \raggedright\arraybackslash OK & \raggedright\arraybackslash Use coherent demodulation with error correction.\\
+\raggedright\arraybackslash 9 & \raggedright\arraybackslash Estimated SNR $\geq$ 10 dB & \raggedright\arraybackslash OK & \raggedright\arraybackslash Proceed with demodulation and constellation recovery.\\
+\raggedright\arraybackslash Gate & \raggedright\arraybackslash Mean binary probability $\geq$ 0.814 enables the type label. & \raggedright\arraybackslash Before rule 2 & \raggedright\arraybackslash Diagnostic flags can independently trigger rules 2--4.\\\bottomrule\end{tabular}\end{table*}
+
+\subsection{Signal measurements and decision priority}
+
+On each normalized window define shifted spectral power and the linear spectral peak-to-average ratio. The signed peak bin for the recording comes from the mean power spectrum.
+
+\begin{equation}
+\begin{aligned}P_k&=\left|\frac1N\sum_{n=0}^{N-1}z_ne^{-j2\pi(k-N/2)n/N}\right|^2,\\ {\rm PAPR}_f&=\frac{\max_k P_k}{N^{-1}\sum_k P_k}.\end{aligned}
+\end{equation}
+
+For the envelope a, compute central moments using population means. A near-constant envelope returns a neutral sentinel.
+
+\begin{equation}
+\begin{aligned}a_n&=|z_n|,\quad m_j=N^{-1}\sum_n(a_n-\bar a)^j,\\K&=\begin{cases}m_4/m_2^2-3&m_2>10^{-12},\\0&\text{otherwise}.\end{cases}\end{aligned}
+\end{equation}
+
+Clipping counts sample times where either component approaches the frame peak. A simultaneous excursion in I and Q counts once.
+
+\begin{equation}
+\begin{aligned}b_n&=\max(|\Re z_n|,|\Im z_n|),\\F&=N^{-1}\sum_n{\bf1}\{b_n\ge0.99\max_m b_m\}.\end{aligned}
+\end{equation}
+
+For each feature D, fit its 99th percentile on 6,600 validation normals. The service compares the recording median with the full-precision reference using strict inequality.
+
+\begin{equation}
+\operatorname{flag}(D)={\bf1}\{\operatorname{median}_w D_w>Q_{0.99}(D_V)\}.
+\end{equation}
+
+The API averages sigmoid anomaly probabilities over draws and windows. At or above the binary cutoff, it selects the largest averaged type probability. Table IV shows the first matching rule for seed 2026. Values are rounded for display. Rules 2 through 5 replace the reported modulation with UNKNOWN. Rule 6 preserves the tentative label. React presents the measurements and recommended action.
+
+
+
+\section{Experimental Protocol \& Reproducibility}
+
+For each of seeds 2026, 2027 and 2028 we trained for 60 epochs using Adam, batches of 256, learning rate 0.001, weight decay 0.0001 and random phase augmentation. Validation selected the maximum-F1 binary cutoff and the earliest epoch maximizing the following score, omitting unavailable terms and expressing accuracy as a fraction.
+
+\begin{equation}
+S=A_{\rm mod}-0.025\,{\rm MAE}_{\rm dB}+F_1.
+\end{equation}
+
+We crossed SNR weights 0.1, 0.25, 0.5 and 1 with binary weights 0.25, 0.5 and 1. The highest mean validation score selected the shared weights. The two-head baseline uses unit SNR weight. The study produced 60 fits and 27 frozen models. Hashes and start records identify 36 checkpoint-target pairs. Each pair had one test traversal. The subsequent calibration study froze its own parameters before one separate stochastic evaluation per seed.
+
+Early exploratory scripts compared candidates on test results before the protocol was hardened. The current selection uses validation exclusively, but prior exposure limits independence. We report equal-weight seed means and sample standard deviations on fixed splits. These describe training variability only. All contrasts use within-seed differences.
+
+\section{Results \& Discussion}
+
+Tables V and VI summarize the simulated results. E1 measures modulation and SNR on 6,600 normal test frames. Binary detection uses all 7,659 frames. Five-type accuracy is the confusion-matrix trace divided by 1,059 true anomalies, including binary misses. It measures the type head independently of the detector. Phase 2 logged absolute errors only. RMSE cannot be recovered from MAE.
+
+\begin{table}[!ht]\centering\caption{E1 simulated reference}\footnotesize\setlength{\tabcolsep}{3pt}\metrictable{\begin{tabular}{lr}\toprule Metric & Mean $\pm$ sample SD\\\midrule Accuracy (\%) & 54.83 $\pm$ 0.53\\
+Below 0 dB (\%) & 29.10 $\pm$ 0.15\\
+0--9 dB (\%) & 78.42 $\pm$ 0.83\\
+$\geq$10 dB (\%) & 82.71 $\pm$ 1.73\\
+SNR MAE (dB) & 3.15 $\pm$ 0.27\\
+Binary ROC-AUC & 0.940 $\pm$ 0.002\\
+Binary F1 & 0.736 $\pm$ 0.006\\
+Five-type accuracy (\%) & 81.40 $\pm$ 0.25\\\bottomrule\end{tabular}}\end{table}
+
+The SNR profile in Fig. 1 shows why overall accuracy alone is insufficient. Half the normal frames fall below 0 dB. Detection also varies by fault. OFDM has the lowest binary recall, so type accuracy alone overstates the ability to flag this waveform.
+
+\begin{table}[!ht]\centering\caption{E1 binary recall by true fault (\%)}\footnotesize\setlength{\tabcolsep}{3pt}\metrictable{\begin{tabular}{lr}\toprule Fault & Recall\\\midrule Tone & 67.16 $\pm$ 0.49\\
+Clipping & 80.27 $\pm$ 4.23\\
+Impulse & 77.94 $\pm$ 0.76\\
+OFDM & 32.60 $\pm$ 6.08\\
+Chirp & 64.00 $\pm$ 1.54\\\bottomrule\end{tabular}}\end{table}
+
+\begin{figure}[!ht]\centering\includegraphics[width=\columnwidth]{../results_paper/phase2/figures/E1_accuracy.png}\caption{E1 modulation accuracy by simulated SNR across seeds.}\end{figure}
+
+\begin{table}[!ht]\centering\caption{E2--E4 two-head transfer and mixed training}\footnotesize\setlength{\tabcolsep}{3pt}\metrictable{\begin{tabular}{lrr}\toprule Train $\to$ test & Accuracy (\%) & MAE (dB)\\\midrule Sim $\to$ Sim & 58.39 $\pm$ 0.44 & 2.67 $\pm$ 0.45\\
+RML $\to$ Sim & 25.85 $\pm$ 1.83 & 7.35 $\pm$ 0.32\\
+Both $\to$ Sim & 56.69 $\pm$ 0.59 & 4.22 $\pm$ 0.20\\
+Sim $\to$ RML & 40.53 $\pm$ 1.66 & 5.21 $\pm$ 0.30\\
+RML $\to$ RML & 62.68 $\pm$ 0.20 & 3.72 $\pm$ 0.18\\
+Both $\to$ RML & 62.00 $\pm$ 0.12 & 3.70 $\pm$ 0.08\\\bottomrule\end{tabular}}\end{table}
+
+Table VII compares both target domains. E2 reaches 93.01 $\pm$ 0.11\% at nonnegative SNR on RadioML (RML). E3 shows asymmetric transfer loss. The simulated reference here excludes anomalies to align supervision. E4 concatenates eligible training sets and validates on their union. Against each matched single-source baseline, mixed training changes simulated accuracy by -1.70 $\pm$ 0.93 and RadioML accuracy by -0.68 $\pm$ 0.16 percentage points (pp). Pooling reduces dependence on knowing the source while sacrificing some in-domain accuracy.
+
+\begin{table}[!ht]\centering\caption{E5 accuracy and paired changes in percentage points}\footnotesize\setlength{\tabcolsep}{3pt}\metrictable{\begin{tabular}{lrrr}\toprule Arm & Accuracy (\%) & Reference & Change (pp)\\\midrule Mod & 58.70 $\pm$ 0.22 & --- & ---\\
+Mod + SNR & 58.39 $\pm$ 0.44 & Mod & -0.31 $\pm$ 0.36\\
+All & 54.83 $\pm$ 0.53 & Mod & -3.87 $\pm$ 0.32\\
+Plain & 54.98 $\pm$ 0.84 & All & 0.15 $\pm$ 1.06\\
+Isolated & 58.12 $\pm$ 0.16 & All & 3.29 $\pm$ 0.42\\
+Isolated + FFT & 58.75 $\pm$ 0.35 & Isolated & 0.63 $\pm$ 0.50\\
+Blind CFO & 47.09 $\pm$ 0.55 & All & -7.75 $\pm$ 0.93\\\bottomrule\end{tabular}}\end{table}
+
+\begin{table}[!ht]\centering\caption{E5 auxiliary tasks}\footnotesize\setlength{\tabcolsep}{3pt}\metrictable{\begin{tabular}{lrrr}\toprule Arm & MAE (dB) & ROC-AUC & F1\\\midrule Mod + SNR & 2.67 $\pm$ 0.45 & --- & ---\\
+All & 3.15 $\pm$ 0.27 & 0.940 $\pm$ 0.002 & 0.736 $\pm$ 0.006\\
+Plain & 3.06 $\pm$ 0.44 & 0.936 $\pm$ 0.002 & 0.731 $\pm$ 0.003\\
+Isolated & 3.55 $\pm$ 0.11 & 0.753 $\pm$ 0.003 & 0.366 $\pm$ 0.007\\
+Isolated + FFT & 2.40 $\pm$ 0.04 & 0.742 $\pm$ 0.010 & 0.369 $\pm$ 0.014\\
+Blind CFO & 3.17 $\pm$ 0.12 & 0.920 $\pm$ 0.002 & 0.699 $\pm$ 0.007\\\bottomrule\end{tabular}}\end{table}
+
+Tables VIII and IX separate task costs. E5 reveals negative transfer when all tasks update the trunk. The plain CNN removes residual additions with little consistent change. Detaching features accounts for most of the modulation recovery. The FFT arm gains 3.92 $\pm$ 0.74 pp over All and 0.05 $\pm$ 0.50 pp over Mod. Its lower SNR error comes with a large loss in anomaly F1. For a diagnostic application, this trade-off supports retaining the shared all-heads reference.
+
+\begin{table}[!ht]\centering\caption{E6 accuracy by channel and absolute CFO (\% of sampling rate)}\footnotesize\setlength{\tabcolsep}{3pt}\metrictable{\begin{tabular}{lrr}\toprule Subset & Raw accuracy (\%) & Corrected (\%)\\\midrule AWGN & 55.72 $\pm$ 0.58 & 47.85 $\pm$ 0.38\\
+Rayleigh & 53.94 $\pm$ 0.63 & 46.32 $\pm$ 0.73\\
+0--0.2 & 56.55 $\pm$ 0.99 & 46.71 $\pm$ 0.55\\
+0.2--0.4 & 57.31 $\pm$ 0.73 & 47.95 $\pm$ 0.82\\
+0.4--0.6 & 54.07 $\pm$ 0.45 & 46.33 $\pm$ 1.53\\
+0.6--0.8 & 53.06 $\pm$ 0.73 & 46.72 $\pm$ 0.37\\
+0.8--1.0 & 53.19 $\pm$ 1.84 & 47.77 $\pm$ 1.06\\\bottomrule\end{tabular}}\end{table}
+
+Table X groups the same simulated normals by channel and offset. E6 uses true absolute offsets only for grouping. Bins include their lower edge and only the last includes its upper edge. Correction hurt in every bin, including the largest offsets. A spurious peak can rotate an otherwise usable signal. Because each arm trains with its own preprocessing, these results measure a pipeline change and do not isolate estimator error.
+
+\begin{table}[!ht]\centering\caption{Test calibration on normal frames}\footnotesize\setlength{\tabcolsep}{3pt}\metrictable{\begin{tabular}{lrr}\toprule Metric & Before & After\\\midrule Fixed ECE & 0.015 $\pm$ 0.003 & 0.015 $\pm$ 0.001\\
+Fixed NLL & 1.175 $\pm$ 0.005 & 1.173 $\pm$ 0.004\\
+Fixed Brier & 0.501 $\pm$ 0.002 & 0.501 $\pm$ 0.002\\
+MC ECE & 0.020 $\pm$ 0.004 & 0.026 $\pm$ 0.003\\
+MC NLL & 1.184 $\pm$ 0.004 & 1.187 $\pm$ 0.004\\
+MC Brier & 0.502 $\pm$ 0.002 & 0.503 $\pm$ 0.002\\\bottomrule\end{tabular}}\end{table}
+
+Table XI separates deterministic and stochastic predictions. Expected calibration error (ECE) weights the absolute accuracy-confidence gap in 15 equal-width bins by occupancy. NLL uses nats and Brier sums squared class errors per frame. All three deterministic means improve slightly. All three MC means worsen. A scalar fitted to deterministic logits does not directly optimize a mixture of stochastic predictions.
+
+\begin{table}[!ht]\centering\caption{Validation settings and confidence-only test decisions}\footnotesize\setlength{\tabcolsep}{3pt}\metrictable{\begin{tabular}{lr}\toprule Quantity & Mean $\pm$ sample SD\\\midrule Temperature & 1.13 $\pm$ 0.06\\
+Threshold & 0.39 $\pm$ 0.02\\
+Normal coverage (\%) & 44.28 $\pm$ 1.00\\
+Accepted accuracy (\%) & 91.06 $\pm$ 0.42\\
+Review, all (\%) & 59.21 $\pm$ 0.92\\
+Review, normals (\%) & 55.72 $\pm$ 1.00\\
+Review, low SNR normals (\%) & 85.42 $\pm$ 1.17\\
+Review, all low SNR (\%) & 86.21 $\pm$ 1.09\\
+Review, anomalies (\%) & 80.96 $\pm$ 0.43\\\bottomrule\end{tabular}}\end{table}
+
+Table XII reports the frozen gate. All three seeds exceeded the 90\% target on accepted normal test frames. More than half of normal frames were deferred. The ranking curve in Fig. 2 describes this cost for one seed. The low-SNR group includes 3,821 frames and overlaps the anomaly group. Confidence-only routing precedes any comparison with the service, where fault rules have priority. The observed accuracy is conditional and carries no guarantee for another receiver.
+
+\begin{figure}[!ht]\centering\includegraphics[width=\columnwidth]{../results_paper/phase3/s2026/coverage.png}\caption{Test coverage and accuracy among accepted normals for seed 2026. Validation fixed the operating point.}\end{figure}
+
+\begin{table}[!ht]\centering\caption{Matched normal-frame accuracy (\%) by SNR tier}\footnotesize\setlength{\tabcolsep}{3pt}\metrictable{\begin{tabular}{lrrr}\toprule Windows & Low & Medium & High\\\midrule 1 & 29.20 $\pm$ 0.45 & 78.64 $\pm$ 1.31 & 82.61 $\pm$ 1.42\\
+4 & 36.74 $\pm$ 1.05 & 83.18 $\pm$ 1.20 & 83.94 $\pm$ 2.29\\
+8 & 41.97 $\pm$ 2.15 & 83.64 $\pm$ 1.57 & 85.45 $\pm$ 5.53\\
+16 & 44.24 $\pm$ 1.05 & 83.64 $\pm$ 1.82 & 85.45 $\pm$ 4.81\\\bottomrule\end{tabular}}\end{table}
+
+For Table XIII we averaged probabilities and SNR estimates within non-overlapping groups of identical class and exact SNR. Complete blocks of 16 leave the same 3,520 independent frames at every window count. Tiers follow E1. Low-SNR recognition gains the most. The smaller number of groups at larger window counts increases sampling uncertainty. Continuous captures can have correlated errors, and the single-frame threshold has no multi-window validation.
+
+\begin{table}[!ht]\centering\caption{Warmed CPU analysis per request (ms)}\footnotesize\setlength{\tabcolsep}{3pt}\metrictable{\begin{tabular}{lrrr}\toprule Frames & Median & P95 & Maximum\\\midrule 1 & 10.31 & 13.14 & 14.50\\
+100 & 68.76 & 81.55 & 83.83\\\bottomrule\end{tabular}}\end{table}
+
+Table XIV reports warm latency. The API loads seed 2026, epoch 58 of 60, by validation score. Ten timed calls per size on generated input include preprocessing, 20 draws, rules and plot arrays. Startup, parsing, transport and serialization are excluded. Tail timings are descriptive. In eight fixed demos all five faults suppressed the label. The three normal captures triggered review, including a correctly identified QPSK capture and misclassified QAM16 and low-SNR BPSK captures.
+
+\section{Limitations \& Future Work}
+
+At negative SNR a short observation can hide discriminative transitions. These experiments establish an empirical limitation for this model and frame length, without proving a physical bound. Both datasets omit the diversity of deployed receivers. The five supervised faults cannot establish open-set performance. Diagnostic percentiles can also produce false alarms on otherwise healthy recordings.
+
+We propose an untouched software-defined radio evaluation partitioned by transmitter, receiver and recording session. It should measure false alarms on healthy signals, unseen-fault recall, calibration after window aggregation and end-to-end latency. A separate validation comparison could fit temperature directly to the stochastic mixture.
+
+\section{Conclusion}
+
+The shared model combines modulation, SNR and anomaly estimates at a measured cost of -3.87 $\pm$ 0.32 pp relative to modulation-only training. Isolated spectral features recover recognition at the expense of detection. The confidence gate met its conditional target on this benchmark. The remaining cross-source gap makes receiver-specific validation a priority.
+
+\begin{thebibliography}{6}
+
+\bibitem{r1} T. J. O'Shea, T. Roy, and T. C. Clancy, ``Over-the-air deep learning based radio signal classification,'' \emph{IEEE J. Sel. Topics Signal Process.}, vol. 12, no. 1, pp. 168--179, 2018, doi: 10.1109/JSTSP.2018.2797022.
+
+\bibitem{r2} Z. He and X. Zeng, ``Research on communication signal modulation recognition based on a CCLDNN,'' \emph{Electronics}, vol. 13, no. 9, Art. 1604, 2024, doi: 10.3390/electronics13091604.
+
+\bibitem{r3} S. Zheng et al., ``Deep Learning-Based SNR Estimation,'' \emph{IEEE Open Journal of the Communications Society}, vol. 5, pp. 4778--4796, 2024, doi: 10.1109/OJCOMS.2024.3436640.
+
+\bibitem{r4} A. C. S. Thakur and M. Imtiaz, ``Binary transformer detectors for automatic modulation detection under realistic radio frequency impairment conditions,'' \emph{Signals}, vol. 7, no. 3, Art. 52, 2026, doi: 10.3390/signals7030052.
+
+\bibitem{r5} C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, ``On calibration of modern neural networks,'' \emph{Proc. ICML, PMLR}, vol. 70, pp. 1321--1330, 2017.
+
+\bibitem{r6} Y. Gal and Z. Ghahramani, ``Dropout as a Bayesian approximation: Representing model uncertainty in deep learning,'' \emph{Proc. ICML, PMLR}, vol. 48, pp. 1050--1059, 2016.
+
+\end{thebibliography}\end{document}

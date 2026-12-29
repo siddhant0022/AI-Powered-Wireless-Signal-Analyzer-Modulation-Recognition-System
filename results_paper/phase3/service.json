@@ -1,0 +1,173 @@
+{
+  "info": {
+    "status": "ok",
+    "device": "cpu",
+    "checkpoint": "results_paper/phase2/all/s2026/snr0.5_anom1.0/best_model.pt",
+    "model_mode": "trained",
+    "training_epochs": 60,
+    "selected_epoch": 58,
+    "seed": 2026,
+    "checks_source": "original",
+    "calibrated": true,
+    "calibration_path": "results_paper/phase3/s2026/calibration_config.json",
+    "validation_target_met": true,
+    "checks_calibrated": true,
+    "native_cfo": false,
+    "modulations": [
+      "BPSK",
+      "QPSK",
+      "8PSK",
+      "QAM16",
+      "QAM64",
+      "PAM4",
+      "GFSK",
+      "CPFSK",
+      "WBFM",
+      "AM-DSB",
+      "AM-SSB"
+    ],
+    "anomaly_types": [
+      "jamming_tone",
+      "clipping",
+      "impulsive_noise",
+      "unknown_ofdm",
+      "unknown_chirp"
+    ],
+    "quality_tiers": [
+      "Poor",
+      "Fair",
+      "Good"
+    ],
+    "demos": [
+      "qpsk_good",
+      "qam16_fair",
+      "bpsk_low_snr",
+      "jamming_tone",
+      "clipping",
+      "impulsive_noise",
+      "unknown_ofdm",
+      "unknown_chirp"
+    ],
+    "thresholds": {
+      "papr_f": 97.41935455067735,
+      "kurtosis": 2.7864996869498526,
+      "clipping_ratio": 0.015625
+    },
+    "calibration": {
+      "T_star": 1.1729370253170324,
+      "tau_star": 0.39,
+      "alpha_s": 5.0,
+      "binary_anom_threshold": 0.8135262727737427
+    },
+    "input": {
+      "formats": [
+        ".npy",
+        ".npz",
+        ".csv"
+      ],
+      "shapes": [
+        "2,N",
+        "N,2",
+        "W,2,128"
+      ],
+      "npz_keys": [
+        "X",
+        "iq",
+        "arr_0"
+      ],
+      "frame_size": 128,
+      "max_windows": 1024,
+      "max_bytes": 8388608
+    }
+  },
+  "demos": {
+    "qpsk_good": {
+      "model_modulation": "QPSK",
+      "modulation": "QPSK",
+      "status": "Needs Review",
+      "rule": 6,
+      "anomaly_type": "none",
+      "snr_db": 17.096940410137176,
+      "confidence": 0.3747998754572804,
+      "anomaly_prob": 0.1251927763223648,
+      "model_anomaly_type": "none"
+    },
+    "qam16_fair": {
+      "model_modulation": "QAM64",
+      "modulation": "QAM64",
+      "status": "Needs Review",
+      "rule": 6,
+      "anomaly_type": "none",
+      "snr_db": 12.453623509407043,
+      "confidence": 0.34786402188661136,
+      "anomaly_prob": 0.0031507927924394608,
+      "model_anomaly_type": "none"
+    },
+    "bpsk_low_snr": {
+      "model_modulation": "AM-DSB",
+      "modulation": "AM-DSB",
+      "status": "Needs Review",
+      "rule": 6,
+      "anomaly_type": "none",
+      "snr_db": -11.51140936613083,
+      "confidence": 0.16229370452277891,
+      "anomaly_prob": 0.2407117486000061,
+      "model_anomaly_type": "none"
+    },
+    "jamming_tone": {
+      "model_modulation": "BPSK",
+      "modulation": "UNKNOWN",
+      "status": "Anomaly",
+      "rule": 2,
+      "anomaly_type": "jamming_tone",
+      "snr_db": -12.199627068638803,
+      "confidence": 0.24394833799958668,
+      "anomaly_prob": 1.0,
+      "model_anomaly_type": "jamming_tone"
+    },
+    "clipping": {
+      "model_modulation": "8PSK",
+      "modulation": "UNKNOWN",
+      "status": "Anomaly",
+      "rule": 3,
+      "anomaly_type": "clipping",
+      "snr_db": 17.116248548030853,
+      "confidence": 0.3127364234606065,
+      "anomaly_prob": 0.9581445455551147,
+      "model_anomaly_type": "clipping"
+    },
+    "impulsive_noise": {
+      "model_modulation": "AM-DSB",
+      "modulation": "UNKNOWN",
+      "status": "Anomaly",
+      "rule": 4,
+      "anomaly_type": "impulsive_noise",
+      "snr_db": 0.3199727326631545,
+      "confidence": 0.10801942443698176,
+      "anomaly_prob": 0.9998921751976013,
+      "model_anomaly_type": "impulsive_noise"
+    },
+    "unknown_ofdm": {
+      "model_modulation": "WBFM",
+      "modulation": "UNKNOWN",
+      "status": "Anomaly",
+      "rule": 5,
+      "anomaly_type": "unknown_ofdm",
+      "snr_db": -15.634623658657075,
+      "confidence": 0.09635889643836726,
+      "anomaly_prob": 0.8528870344161987,
+      "model_anomaly_type": "unknown_ofdm"
+    },
+    "unknown_chirp": {
+      "model_modulation": "WBFM",
+      "modulation": "UNKNOWN",
+      "status": "Anomaly",
+      "rule": 5,
+      "anomaly_type": "unknown_chirp",
+      "snr_db": -3.5750246375799186,
+      "confidence": 0.3453717965350763,
+      "anomaly_prob": 0.9998682737350464,
+      "model_anomaly_type": "unknown_chirp"
+    }
+  }
+}

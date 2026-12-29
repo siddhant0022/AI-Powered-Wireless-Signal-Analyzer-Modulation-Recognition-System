@@ -1,0 +1,19 @@
+{
+  "device": "cpu",
+  "mc_passes": 20,
+  "repeats": 10,
+  "model": "trained",
+  "seed": 2026,
+  "training_epochs": 60,
+  "selected_epoch": 58,
+  "1": {
+    "median_ms": 10.306,
+    "p95_ms": 13.144,
+    "max_ms": 14.495
+  },
+  "100": {
+    "median_ms": 68.756,
+    "p95_ms": 81.552,
+    "max_ms": 83.828
+  }
+}

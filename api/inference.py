@@ -60,6 +60,7 @@ class Analyzer:
             torch.set_num_threads(min(4, torch.get_num_threads()))
         self.thresholds = None
         self.path = None
+        self.epochs = self.epoch = self.seed = self.checks_source = None
         self.calibration_path = None
         self.cfg = dict(T_star=1., tau_star=1., alpha_s=5., passes=20, seed=2026, batch_size=256,
                         binary_anom_threshold=1., validation_target_met=False)
@@ -69,13 +70,20 @@ class Analyzer:
             if not (model.use_anomaly and model.use_anomaly_type and model.use_snr):
                 continue
             self.path = str(path)
+            spec = read(path.with_name("config.yaml")) if path.with_name("config.yaml").exists() else {}
+            self.epochs = spec.get("epochs")
+            self.epoch = saved.get("epoch")
+            self.seed = spec.get("seed")
             self.mode = "smoke" if smoke else "trained"
             if cfg:
                 self.cfg.update(cfg)
                 self.calibration_path = str(cfg_path)
                 ref = cfg_path.with_name("check_thresholds.json")
-                if ref.is_file() and (record := read(ref))["archive_sha256"] == cfg["archive_sha256"]:
-                    self.thresholds = record["thresholds"]
+                if ref.is_file():
+                    record = read(ref)
+                    if record["archive_sha256"] == cfg["archive_sha256"]:
+                        self.thresholds = record["thresholds"]
+                        self.checks_source = "original"
             elif saved.get("threshold") is not None:
                 self.cfg["binary_anom_threshold"] = saved["threshold"]
             break
@@ -89,6 +97,8 @@ class Analyzer:
 
     def health(self):
         return dict(status="ok", device=self.device, checkpoint=self.path, model_mode=self.mode,
+                    training_epochs=self.epochs, selected_epoch=self.epoch, seed=self.seed,
+                    checks_source=self.checks_source,
                     calibrated=bool(self.calibration_path), calibration_path=self.calibration_path,
                     validation_target_met=self.cfg["validation_target_met"],
                     checks_calibrated=self.thresholds is not None,

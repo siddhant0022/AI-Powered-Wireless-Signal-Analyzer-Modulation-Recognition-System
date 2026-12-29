@@ -8,7 +8,8 @@ from api.inference import Analyzer
 def benchmark(repeats=10):
     runtime = Analyzer(device="cpu")
     rng = np.random.default_rng(2026)
-    results = dict(device="cpu", mc_passes=20, repeats=repeats, model=runtime.mode)
+    results = dict(device="cpu", mc_passes=20, repeats=repeats, model=runtime.mode,
+                   seed=runtime.seed, training_epochs=runtime.epochs, selected_epoch=runtime.epoch)
     for w in (1, 100):
         frames = rng.standard_normal((w, 2, 128), dtype=np.float32)
         runtime.analyze(frames)

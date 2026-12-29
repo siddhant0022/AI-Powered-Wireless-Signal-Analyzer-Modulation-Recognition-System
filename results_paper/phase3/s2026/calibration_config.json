@@ -1,0 +1,29 @@
+{
+  "seed": 2026,
+  "passes": 20,
+  "batch_size": 256,
+  "alpha_s": 5.0,
+  "target_accuracy": 0.9,
+  "archive_sha256": "f764aebf7408d8cef0ffc3574e77bf3789967f4122e624952f52ffc63b44ccd8",
+  "smoke": false,
+  "source": "all/s2026/snr0.5_anom1.0",
+  "device": "cuda",
+  "bins": 15,
+  "temperature_bounds": [
+    0.01,
+    100.0
+  ],
+  "tau_grid": [
+    0.1,
+    0.95,
+    0.01
+  ],
+  "snr_confidence": "1/(1+sigma_db/alpha_s)",
+  "checkpoint_sha256": "5b419c937f216c93932bae8d4f5e8380e3afb90bb626650d09fe32f030c35707",
+  "binary_anom_threshold": 0.8135262727737427,
+  "dropout": 0.3,
+  "T_star": 1.1729370253170324,
+  "tau_star": 0.39,
+  "validation_target_met": true,
+  "validation_accepted": 2970
+}

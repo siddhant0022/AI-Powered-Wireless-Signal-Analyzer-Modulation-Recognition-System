@@ -10,7 +10,7 @@ const demos:Record<string,string>={
  jamming_tone:'Jamming tone',clipping:'Clipping',impulsive_noise:'Impulsive noise',
  unknown_ofdm:'Unknown OFDM',unknown_chirp:'Unknown chirp'
 }
-type Info={model_mode:string,device:string,calibrated:boolean,native_cfo:boolean,validation_target_met:boolean,checks_calibrated:boolean}
+type Info={training_epochs:number|null,seed:number|null,model_mode:string,device:string,calibrated:boolean,native_cfo:boolean,validation_target_met:boolean,checks_calibrated:boolean}
 type Result=Signals & {
  modulation:string,top3_predictions:{modulation:string,probability:number}[],snr_db:number,snr_std_db:number,
  quality:string,is_anomaly:boolean,anomaly_type:string,anomaly_prob:number,confidence:number,status:string,
@@ -61,7 +61,7 @@ function App(){
  <i className={info?'on':''}/>{info?'API online':busy?'Connecting':'Offline'}</div></div></header>
  <main className="wrap">
  <div className="section"><h2>Signal input</h2>{info && <span className="meta">
- {info.model_mode==='smoke'?'Smoke model · experimental predictions':info.model_mode==='initialized'?'Untrained model · preview only':'Trained model'}{!info.calibrated?' · uncalibrated':!info.validation_target_met?' · accuracy target unmet':''}</span>}</div>
+ {info.model_mode==='smoke'?'Smoke model · experimental predictions':info.model_mode==='initialized'?'Untrained model · preview only':info.training_epochs ? `Trained model · ${info.training_epochs} epochs · seed ${info.seed}` : 'Trained model'}{!info.calibrated?' · uncalibrated':!info.validation_target_met?' · accuracy target unmet':''}</span>}</div>
  <fieldset className="controls panel" disabled={busy}>
  <div className={'drop'+(drag?' drag':'')} onDragOver={e=>{e.preventDefault();setDrag(true)}} onDragLeave={()=>setDrag(false)}
  onDrop={e=>{e.preventDefault();setDrag(false);if(!busy)choose(e.dataTransfer.files[0])}}>

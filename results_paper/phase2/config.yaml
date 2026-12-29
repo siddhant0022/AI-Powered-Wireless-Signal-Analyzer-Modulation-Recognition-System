@@ -1,0 +1,120 @@
+{
+  "experiments": [
+    "E1",
+    "E2",
+    "E3",
+    "E4",
+    "E5",
+    "E6"
+  ],
+  "seeds": [
+    2026,
+    2027,
+    2028
+  ],
+  "epochs": 60,
+  "data_dir": "data",
+  "out_dir": "/kaggle/working/results_paper/phase2",
+  "device": "cuda",
+  "smoke": false,
+  "validation_only": false,
+  "sweep": true,
+  "use_fft": false,
+  "cfo_compensate": false,
+  "archives_sha256": {
+    "radioml": "cf1d0fee004f9c25bb155508dd777dc1dc0b179fde8967d1a1c602aea3a04bcf",
+    "simulated": "f764aebf7408d8cef0ffc3574e77bf3789967f4122e624952f52ffc63b44ccd8"
+  },
+  "runs": {
+    "all": [
+      "simulated",
+      [
+        "simulated"
+      ],
+      {
+        "use_anomaly": true,
+        "use_fft": false,
+        "cfo_compensate": false
+      }
+    ],
+    "sim_snr": [
+      "simulated",
+      [
+        "simulated",
+        "radioml"
+      ],
+      {}
+    ],
+    "radio_snr": [
+      "radioml",
+      [
+        "radioml",
+        "simulated"
+      ],
+      {}
+    ],
+    "mixed": [
+      "mixed",
+      [
+        "simulated",
+        "radioml"
+      ],
+      {}
+    ],
+    "mod_only": [
+      "simulated",
+      [
+        "simulated"
+      ],
+      {
+        "use_snr": false
+      }
+    ],
+    "plain": [
+      "simulated",
+      [
+        "simulated"
+      ],
+      {
+        "use_anomaly": true,
+        "residual": false,
+        "use_fft": false,
+        "cfo_compensate": false
+      }
+    ],
+    "grad_only": [
+      "simulated",
+      [
+        "simulated"
+      ],
+      {
+        "use_anomaly": true,
+        "isolate_aux": true,
+        "cfo_compensate": false
+      }
+    ],
+    "fft_toggle": [
+      "simulated",
+      [
+        "simulated"
+      ],
+      {
+        "use_anomaly": true,
+        "use_fft": true,
+        "cfo_compensate": false
+      }
+    ],
+    "cfo_toggle": [
+      "simulated",
+      [
+        "simulated"
+      ],
+      {
+        "use_anomaly": true,
+        "use_fft": false,
+        "cfo_compensate": true
+      }
+    ]
+  },
+  "torch": "2.11.0+cu130"
+}

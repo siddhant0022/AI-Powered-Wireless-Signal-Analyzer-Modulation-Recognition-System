@@ -26,23 +26,34 @@ cd web
 npm install && npm run dev
 ```
 
-Open [SignalScope](http://localhost:5173) or the [interactive API](http://127.0.0.1:8000/docs). Select a demo or upload a single I/Q recording. The [dashboard guide](web/README.md) explains checkpoint selection, calibration and signal checks. When the matching data and Phase 3 configuration are available, run `bash reproduce.sh checks` to compute diagnostic thresholds before starting the API. Run `python -m api.benchmark` for warm CPU latency.
+Open [SignalScope](http://localhost:5173) or the [interactive API](http://127.0.0.1:8000/docs). Select a demo or upload a single I/Q recording. The [dashboard guide](web/README.md) explains checkpoint selection, calibration and signal checks. When the matching data and Phase 3 configuration are available, run `bash reproduce.sh checks --calibration-dir results_paper/phase3` to compute diagnostic thresholds before starting the API. Run `python -m api.benchmark` for warm CPU latency.
 
-Check the model label before interpreting outputs. A fresh clone without local weights uses an initialized preview. The two-epoch smoke checkpoints failed the selective accuracy target. Use the plots for signal inspection and treat model predictions as experimental.
+## Verified 60-epoch study
 
-## Research status
+Seeds 2026, 2027 and 2028 used fixed splits. Entries show mean ± sample standard deviation. The API selects the calibrated all-heads reference with the highest validation score, seed 2026 at epoch 58. Weights and dataset archives are ignored by Git. A clone without any weights runs in initialized preview mode.
 
-The default Stage A task classifies 128 complex samples into 11 modulations. Joint training and evaluation also work. The residual CNN in `model.py` is named `MultiTaskCNN`. Its anomaly outputs are a binary logit and an optional five-way type classifier. The six dataset labels include normal signals.
+| Test measure | Result |
+|---|---:|
+| Simulated modulation, 6,600 normals | 54.83333 ± 0.53160% |
+| SNR MAE | 3.14733 ± 0.27049 dB |
+| Binary ROC-AUC / F1 | 0.94010 ± 0.00235 / 0.73614 ± 0.00563 |
+| Five-type accuracy on 1,059 anomalies | 81.39754 ± 0.24983% |
+| RadioML, two heads | 62.67677 ± 0.19895% |
+| Accuracy on accepted normals | 91.06372 ± 0.42079% |
+| Normal coverage | 44.27778 ± 1.00382% |
 
-| Evidence | Simulated modulation accuracy | Interpretation |
-|---|---:|---|
-| [Recorded Stage A run](results/simulated_stageA/summary.json) | 57.85% | 6,600 normal test frames |
-| Reported three-seed modulation-only mean | 59.31% | Per-seed artifacts missing |
-| Reported three-seed all-heads mean | 54.97% | 4.34 percentage points lower |
+Each seed met the 90% accepted-accuracy target on simulated normal single frames. The confidence gate alone sent 86.20780 ± 1.08634% of sub-0 dB frames and 80.95688 ± 0.42580% of anomalies to review. The dashboard gives fault rules priority. Its multi-window decisions have no separate coverage guarantee.
 
-The reported **2.90 dB SNR MAE** and **0.936 anomaly ROC-AUC** also lack full-run evidence here. The [three-epoch anomaly check](results/smoke_all/eval_anomaly/eval_anomaly.md) recorded 0.8699 ROC-AUC. Smoke runs establish that the software runs. They cannot substantiate the reported means or standard deviations.
+| Warm CPU analysis | Median (ms) | P95 (ms) | Max (ms) |
+|---|---:|---:|---:|
+| 1 | 10.306 | 13.144 | 14.495 |
+| 100 | 68.756 | 81.552 | 83.828 |
 
-Earlier weight comparisons used test metrics. Treat the results as exploratory. Select weights, thresholds and calibration on validation only, freeze the configuration and evaluate each selected checkpoint once. The [Phase 2 runner](paper/README.md) selects on validation and shares one frozen prediction pass per checkpoint and target across all requested tables. See the [script audit](paper/AUDIT.md) before using historical recipes. The three root PDFs are historical snapshots. This section supersedes their project status.
+Times are per request for 1 or 100 frames with 20 dropout draws over ten calls, excluding startup, parsing and HTTP. See the [benchmark](results_paper/phase2/cpu_benchmark.json) and [eight demo responses](results_paper/phase3/service.json).
+
+- [IEEE manuscript](paper/manuscript.pdf) · [Markdown](paper/manuscript.md) · [Defense guide](paper/VIVA_QA.md)
+- [Full precision by seed](results_paper/phase3/publication_metrics.csv) · [E1–E6 summary](results_paper/phase2/summary.csv) · [Paired ablations](results_paper/phase2/E5_ablation.csv) · [Channel and CFO figure](results_paper/phase2/figures/E6_sensitivity.png)
+- [Calibration](results_paper/phase3/metrics.csv) · [Routing](results_paper/phase3/routing.csv) · [Windows](results_paper/phase3/windows.csv) · [Seed 2026 reliability](results_paper/phase3/s2026/reliability.png) · [Signal examples](plots/02_modulation_gallery.png)
 
 ## Simple overview
 
@@ -201,49 +212,7 @@ Quality is derived from SNR:
 
 ## How the CNN works
 
-The Stage A model is a compact 1D CNN in `model.py`.
-
-It:
-
-1. receives I/Q data shaped `(batch, 2, 128)`;
-2. applies 1D convolution and residual blocks;
-3. combines average and maximum pooled features;
-4. passes the features through a dense layer;
-5. produces 11 modulation logits.
-
-The model has approximately **220,427 parameters**.
-
-During training, the I/Q frame is randomly rotated in the complex plane. This is phase augmentation and does not change signal power.
-
-Training uses:
-
-- Adam optimizer;
-- cross-entropy loss;
-- validation loss for best-checkpoint selection;
-- early stopping;
-- a test split that is evaluated only after training ends.
-
-## Stage A results
-
-These are the included recorded runs. A new run may produce different values because of dataset generation, environment, or training settings.
-
-| Dataset | Overall test accuracy | SNR >= 10 dB | SNR < 0 dB | Test frames |
-|---|---:|---:|---:|---:|
-| RadioML | 62.28% | 92.87% | 32.39% | 33,000 |
-| Simulated | 57.85% | 84.24% | 33.00% | 6,600 |
-| Simulated, CFO max 0.001 | 60.94% | 89.58% | 34.15% | 6,600 |
-
-The main reports are:
-
-- [Stage A summary](results/stageA_summary.md)
-- [Low-CFO comparison](results/simulated_cfo0001_comparison.md)
-- [Low-SNR per-class report](results/stageA_per_class_low_snr.md)
-- [Prediction-distribution report](results/stageA_prediction_distribution.md)
-- [Simulated channel report](results/stageA_simulated_by_channel.md)
-
-![Test accuracy versus SNR](results/stageA_both_accuracy_vs_snr.png)
-
-Accuracy is generally highest at high SNR and lowest at strongly negative SNR.
+The production MultiTaskCNN has 229,522 parameters. A residual 1D encoder accepts two channels of 128 samples. Four heads predict modulation, SNR, binary anomaly status and conditional fault type. The [paper protocol](paper/README.md) details the validation score, loss masking and frozen test evaluation. Standalone Stage A training remains available for modulation-only experiments.
 
 ## Setup
 
@@ -571,4 +540,4 @@ Yes. CPU is supported and is used automatically if CUDA is unavailable.
 
 ## Limitations
 
-The simulator approximates analog messages and propagation. RadioML measures a separate distribution. Below 0 dB the recorded simulated Stage A run achieves only 33.00% accuracy. Blind CFO correction depends on a usable fourth-power spectral peak. The cross-source and ablation runners require full-scale measurements before claiming improvement. The [calibration workflow](paper/README.md#phase-3-calibration) supports MC dropout and window aggregation. The API and dashboard expose rule-based assessments and flag smoke or uncalibrated models. No accepted-frame accuracy target has been demonstrated.
+Simulated accuracy below 0 dB was 29.10101 ± 0.15252%. Fourth-power correction lowered accuracy across every CFO bin. The two-head simulated model reached 40.52626 ± 1.66244% on RadioML. Neither source establishes over-the-air performance. The [historical audit](paper/AUDIT.md) records earlier test exposure. Phase 2 did not log SNR RMSE. Temperature scaling improved mean deterministic ECE slightly but worsened mean MC ECE. See the [full results](paper/manuscript.md).

@@ -21,3 +21,7 @@ __pycache__/
 !/results_paper/**/*.tiff
 web/node_modules/
 web/dist/
+# Local copy of the unpacked Kaggle export; canonical files live under results_paper.
+/publication_artifacts/
+/publication_artifacts.zip
+/results_paper/texcheck/
