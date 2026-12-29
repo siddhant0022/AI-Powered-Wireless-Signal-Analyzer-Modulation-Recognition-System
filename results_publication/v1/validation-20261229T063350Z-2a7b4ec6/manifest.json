@@ -1,0 +1,294 @@
+{
+  "id": "validation-20261229T063350Z-2a7b4ec6",
+  "utc": "2026-12-29T06:33:50.383081+00:00",
+  "git": "440c1e5670c305076640dd4fbde344b1f0eaca7b",
+  "training": false,
+  "stage": "validation",
+  "settings": {
+    "seeds": [
+      2026,
+      2027,
+      2028
+    ],
+    "targets": [
+      0.85,
+      0.9,
+      0.95
+    ],
+    "data": "data",
+    "output": "results_publication\\v1",
+    "device": "cpu",
+    "threads": 3
+  },
+  "source_sha256": {
+    "aggregate_holdout.py": "d1ba5252c3d3f296bdf1aad202c9859d966ae2fa5dfc365ec8cfc997546f9702",
+    "analyze_extra.py": "a0fb592052042997ebc09f08fd504a855b27714093743cd3a3d3de945edbf18f",
+    "analyze_extra2.py": "82d4535a47cb6b62072ca9f08142de2e6e9d9644cfa988e57efe00063456b5c8",
+    "anomaly_metrics.py": "3467327c7da70dba6a8042234cea3ecc12e4dc59a3fcdc9ed9bf8dec782a2c10",
+    "api/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "api/benchmark.py": "f0a51f0a6393bb74678ca3d34c59cd5709170c8dccbb1fdf73cc90a9f8006567",
+    "api/inference.py": "1dde5fddd4313047224b4906540859ccc77b5389d014c8f698a46041ddc0521b",
+    "api/main.py": "107a1b63a86c33d6c89378acd2517b1ed9718ac82b939ea349423b46a913f0fd",
+    "build_dataset.py": "4ccc2c8563dd3ce58d8e63875f5d378da7d243c343f3555fc7ce19c368992a1a",
+    "calibration.py": "8d86928c5c0c9180439aa215cc8d1b2043f1f1b36ce7d0afd83954c53d483916",
+    "cfo_compensation.py": "015aeddc89fbd2c6a618830b202130c8b3d0ba15a4866de6061d6b7d9a246ab1",
+    "checks.py": "9939294f9ad300a1f0f32206f3783eab7395c464b641904753569f9b5bd808be",
+    "compare_cfo_results.py": "cffd9956a94af8a53f6321a79209cfe7f40def9be5cd16a5ac72382a3dbbf497",
+    "compare_datasets.py": "13297ebcc2695cbce3afa2b2d68a563749b0ba5a55e95f28ae6d7e92dede1655",
+    "compare_results.py": "7164e702092d28789c4863cf21100f50426a2a4ce384f96dce94edafdeb0a278",
+    "dataset_loader.py": "be5b259b1602906e90d4f886387619520b70b6a205906eaf68116a5e4703e7e8",
+    "evaluate_anomaly.py": "a886e350bb735800a03646bfe2e675ffca2c1053b47f280232f6d731b2d944a4",
+    "evaluate_snr.py": "5f4a804322b5001e8c8fe74571d302c1faf03b51dccc90a23ab76ce1ffc67518",
+    "import_radioml.py": "f87d5534a7cc87b6d5842cfe7e78d436344a6c6aee33255e7f15ed449fc620e8",
+    "model.py": "6ef0da990ac106484729916d7143e6408ec15b79252ccd3452b46707ae502f02",
+    "paper/audit.py": "fa2d0a57e8dc63766b2185c24b53ed43b1a83c0e8a3aee283a7a49f05ce0ff6a",
+    "paper/calibrate.py": "da4a618007e8993f9b280d56d4734a467b232b05d465947ade5f65d351fd5766",
+    "paper/calibration_plots.py": "0b2cdd5db9e81dad2a8e2775956c7f62f6d446876876e312e924f12605d9026e",
+    "paper/make_tables.py": "9fa1648143afc6dc5c04174bd02b0f21cf9903fa7b7193077a79a5e152594082",
+    "paper/protocol.py": "c5fc0a33efce3e29c46c6e047c44f97d1da0476a6b08b3d89f9626542e333416",
+    "paper/report.py": "3b34d68b1a95206f264d9f87911b6f85ff24320bb910012c0c12f1f7f4be382b",
+    "paper/run_experiment.py": "cbddd85d52783270f9935759ef222777abcd054a4bebe06db081004fc6bb212d",
+    "paper/suite.py": "a4ee0ac935bd4714b70fc03f2c13c36e15bf0e0faf9f04d8483061f5af003370",
+    "paper/verify.py": "61a1829f29ddabc9b0658122464099a017c7d1955426010346a8e29372696248",
+    "plot_radioml.py": "c176fc9078df357fba13597d861f48aca21fd8c6c9a540bef337f71fdba8a8ac",
+    "research/__init__.py": "46ef5d70f35adfef68143bb7e630cdfa80cc3412c97e8e3cdb2db24f5fb58331",
+    "research/integrity.py": "e25e2f89043ed8719586741dbbc6143c0e247b8d9d83d989ce464ee28c4e5283",
+    "research/selective.py": "023fc5ebcad9f7bcb2f1777a784db6e5621d0baccf9b4c3e285b34b2a990c455",
+    "rule_engine.py": "e811893533d3e21f2be9662b8054513d91da8f9ad0f3c20b288604ca9dbfb39d",
+    "rules.py": "f8ce5686306959a95c0a833bbf434016a590ea07381ecbe18c4d571ae66e14cb",
+    "signal_checks.py": "0fee9b68e28a6538895e1c467beee214225a9f914fba61065848a379f4c13713",
+    "simulator.py": "363ec1b120587af7a4f72df3dd85b59984e05dfafddb2475b976a57140b49148",
+    "snr_metrics.py": "4ff203830a7792ee338416f8eb713f3e253559cf53a703c75e038762f4db354f",
+    "train.py": "21a55dc7b99286427d9e866c7001ae0f8090879ab4ef7b6feeb555cd06763199",
+    "validate_and_plot.py": "ff3f66d201412d70b4ddb3dc9bcf560e61094aa3cead26dffd91aba965a13e43"
+  },
+  "inputs": {
+    "dataset": "data\\signal_dataset.npz",
+    "sha256": "f764aebf7408d8cef0ffc3574e77bf3789967f4122e624952f52ffc63b44ccd8",
+    "val": {
+      "n": 7741,
+      "sha256": "a043652e32f391b74cd67af05f08a35729afedc2b5331332a793393be40b96d2"
+    },
+    "models": {
+      "2026": {
+        "calibration": {
+          "seed": 2026,
+          "passes": 20,
+          "batch_size": 256,
+          "alpha_s": 5.0,
+          "target_accuracy": 0.9,
+          "archive_sha256": "f764aebf7408d8cef0ffc3574e77bf3789967f4122e624952f52ffc63b44ccd8",
+          "smoke": false,
+          "source": "all/s2026/snr0.5_anom1.0",
+          "device": "cuda",
+          "bins": 15,
+          "temperature_bounds": [
+            0.01,
+            100.0
+          ],
+          "tau_grid": [
+            0.1,
+            0.95,
+            0.01
+          ],
+          "snr_confidence": "1/(1+sigma_db/alpha_s)",
+          "checkpoint_sha256": "5b419c937f216c93932bae8d4f5e8380e3afb90bb626650d09fe32f030c35707",
+          "binary_anom_threshold": 0.8135262727737427,
+          "dropout": 0.3,
+          "T_star": 1.1729370253170324,
+          "tau_star": 0.39,
+          "validation_target_met": true,
+          "validation_accepted": 2970
+        },
+        "training": {
+          "seed": 2026,
+          "epochs": 60,
+          "device": "cuda",
+          "dataset": "simulated",
+          "use_snr": true,
+          "use_anomaly": true,
+          "lambda_snr": 0.5,
+          "lambda_anom": 1.0,
+          "lambda_type": 1.0,
+          "snr_loss_beta": 1.0,
+          "residual": true,
+          "use_fft": false,
+          "cfo_compensate": false,
+          "smoke": false,
+          "model": {
+            "use_fft": false,
+            "isolate_aux": false,
+            "residual": true,
+            "cfo_compensate": false,
+            "n_mod": 11,
+            "use_snr": true,
+            "widths": [
+              32,
+              64,
+              128
+            ],
+            "dropout": 0.3,
+            "snr_loss_beta": 1.0,
+            "use_anomaly": true,
+            "use_anomaly_type": true
+          },
+          "batch_size": 256,
+          "optimizer": "Adam",
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "train_frames": 36100,
+          "selection": "accuracy - 0.025 * mae_db + f1 (absent terms zero)"
+        }
+      },
+      "2027": {
+        "calibration": {
+          "seed": 2027,
+          "passes": 20,
+          "batch_size": 256,
+          "alpha_s": 5.0,
+          "target_accuracy": 0.9,
+          "archive_sha256": "f764aebf7408d8cef0ffc3574e77bf3789967f4122e624952f52ffc63b44ccd8",
+          "smoke": false,
+          "source": "all/s2027/snr0.5_anom1.0",
+          "device": "cuda",
+          "bins": 15,
+          "temperature_bounds": [
+            0.01,
+            100.0
+          ],
+          "tau_grid": [
+            0.1,
+            0.95,
+            0.01
+          ],
+          "snr_confidence": "1/(1+sigma_db/alpha_s)",
+          "checkpoint_sha256": "81c1e0572587cca3b0c5516aa821740f551d38d09c78170a391a93f5e9682496",
+          "binary_anom_threshold": 0.87196284532547,
+          "dropout": 0.3,
+          "T_star": 1.057175737321815,
+          "tau_star": 0.38,
+          "validation_target_met": true,
+          "validation_accepted": 2958
+        },
+        "training": {
+          "seed": 2027,
+          "epochs": 60,
+          "device": "cuda",
+          "dataset": "simulated",
+          "use_snr": true,
+          "use_anomaly": true,
+          "lambda_snr": 0.5,
+          "lambda_anom": 1.0,
+          "lambda_type": 1.0,
+          "snr_loss_beta": 1.0,
+          "residual": true,
+          "use_fft": false,
+          "cfo_compensate": false,
+          "smoke": false,
+          "model": {
+            "use_fft": false,
+            "isolate_aux": false,
+            "residual": true,
+            "cfo_compensate": false,
+            "n_mod": 11,
+            "use_snr": true,
+            "widths": [
+              32,
+              64,
+              128
+            ],
+            "dropout": 0.3,
+            "snr_loss_beta": 1.0,
+            "use_anomaly": true,
+            "use_anomaly_type": true
+          },
+          "batch_size": 256,
+          "optimizer": "Adam",
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "train_frames": 36100,
+          "selection": "accuracy - 0.025 * mae_db + f1 (absent terms zero)"
+        }
+      },
+      "2028": {
+        "calibration": {
+          "seed": 2028,
+          "passes": 20,
+          "batch_size": 256,
+          "alpha_s": 5.0,
+          "target_accuracy": 0.9,
+          "archive_sha256": "f764aebf7408d8cef0ffc3574e77bf3789967f4122e624952f52ffc63b44ccd8",
+          "smoke": false,
+          "source": "all/s2028/snr0.5_anom1.0",
+          "device": "cuda",
+          "bins": 15,
+          "temperature_bounds": [
+            0.01,
+            100.0
+          ],
+          "tau_grid": [
+            0.1,
+            0.95,
+            0.01
+          ],
+          "snr_confidence": "1/(1+sigma_db/alpha_s)",
+          "checkpoint_sha256": "d57c950afb27ee0288f97908132b68d0797a5693f8e038dae66eaaa4b04e7988",
+          "binary_anom_threshold": 0.8141183853149414,
+          "dropout": 0.3,
+          "T_star": 1.1648203095253118,
+          "tau_star": 0.41,
+          "validation_target_met": true,
+          "validation_accepted": 2867
+        },
+        "training": {
+          "seed": 2028,
+          "epochs": 60,
+          "device": "cuda",
+          "dataset": "simulated",
+          "use_snr": true,
+          "use_anomaly": true,
+          "lambda_snr": 0.5,
+          "lambda_anom": 1.0,
+          "lambda_type": 1.0,
+          "snr_loss_beta": 1.0,
+          "residual": true,
+          "use_fft": false,
+          "cfo_compensate": false,
+          "smoke": false,
+          "model": {
+            "use_fft": false,
+            "isolate_aux": false,
+            "residual": true,
+            "cfo_compensate": false,
+            "n_mod": 11,
+            "use_snr": true,
+            "widths": [
+              32,
+              64,
+              128
+            ],
+            "dropout": 0.3,
+            "snr_loss_beta": 1.0,
+            "use_anomaly": true,
+            "use_anomaly_type": true
+          },
+          "batch_size": 256,
+          "optimizer": "Adam",
+          "lr": 0.001,
+          "weight_decay": 0.0001,
+          "train_frames": 36100,
+          "selection": "accuracy - 0.025 * mae_db + f1 (absent terms zero)"
+        }
+      }
+    }
+  },
+  "platform": "Windows-10-10.0.19045-SP0",
+  "processor": "Intel64 Family 6 Model 78 Stepping 3, GenuineIntel",
+  "threads": 3,
+  "python": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+  "numpy": "2.5.4",
+  "scipy": "1.18.1",
+  "torch": "2.14.1+cpu",
+  "cuda": null,
+  "gpu": null
+}

@@ -1,0 +1,44 @@
+{
+  "verified": {
+    "fits": 60,
+    "frozen": 27,
+    "checkpoint_target_pairs": 36,
+    "summary_rows": 4932,
+    "table_rows": 245,
+    "figures": 9
+  },
+  "radio_validation": [
+    {
+      "checkpoint": "radio_snr/s2026",
+      "sha256": "3cc920d2907574fb14bdc3407ba2fa976cdbb8fc76e8cb688ced3a2b518327dc",
+      "confusion_equal": true,
+      "accuracy": 0.6310606060606061,
+      "exported_accuracy": 0.6310606060606061,
+      "mae": 3.826009511947632,
+      "exported_mae": 3.8260104656219482
+    },
+    {
+      "checkpoint": "radio_snr/s2027",
+      "sha256": "af7f2016ad448774c9d128c669030584cdc945868c980705f55ae2f690a46367",
+      "confusion_equal": true,
+      "accuracy": 0.6296060606060606,
+      "exported_accuracy": 0.6296060606060606,
+      "mae": 3.8188602924346924,
+      "exported_mae": 3.8188586235046387
+    },
+    {
+      "checkpoint": "radio_snr/s2028",
+      "sha256": "fc784a28ff7490ab11c85f489121ebdba7310a0bfcf2e620d4fcc806c6939951",
+      "confusion_equal": true,
+      "accuracy": 0.63,
+      "exported_accuracy": 0.63,
+      "mae": 3.5058228969573975,
+      "exported_mae": 3.5058228969573975
+    }
+  ],
+  "phase3_seeds": [
+    2026,
+    2027,
+    2028
+  ]
+}

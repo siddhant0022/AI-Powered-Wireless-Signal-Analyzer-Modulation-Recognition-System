@@ -1,0 +1,11 @@
+path,w,index,ms
+rule_only,1,0,0.014
+rule_only,1,1,0.01
+network_det,1,0,24.853
+network_det,1,1,22.7751
+network_mc20,1,0,44.3082
+network_mc20,1,1,33.3391
+complete_analysis,1,0,39.9246
+complete_analysis,1,1,38.2885
+loopback_http,1,0,37.8739
+loopback_http,1,1,50.4929

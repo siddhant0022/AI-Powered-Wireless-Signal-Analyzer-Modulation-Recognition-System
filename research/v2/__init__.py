@@ -1,0 +1,1 @@
+"""Independent synthetic confirmation. No training or application changes."""
