@@ -1,5 +1,13 @@
 # AI-Powered Wireless Signal Analyzer
 
+**Problem statement**
+
+Given a short baseband I/Q frame of shape (2, 128), how can one system jointly recognize modulation, estimate continuous SNR, diagnose physical-layer faults and use calibrated confidence to abstain when a label is unreliable?
+
+The primary architectural base is the one-dimensional residual CNN for raw I/Q by T. J. O'Shea, T. Roy and T. C. Clancy (2018). The CCLDNN of Z. He and X. Zeng (2024) is the RadioML 2016.10A benchmark reference.
+
+[Independent simulated validation](results_paper/validation_v1/REPORT.md) | [Revised IEEE paper](results_paper/validation_v1/manuscript.pdf) | [Evidence matrix](results_paper/validation_v1/claim_to_evidence_matrix.md)
+
 This project analyzes short wireless I/Q signal frames for modulation recognition, SNR regression and detection of five simulated anomaly types.
 
 It contains:

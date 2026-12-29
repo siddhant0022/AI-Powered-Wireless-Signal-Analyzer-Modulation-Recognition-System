@@ -1,0 +1,16 @@
+{
+  "mode": "offline",
+  "id": "yx86ao9s",
+  "project": "wireless-signal-analyzer",
+  "sdk": "0.32.0",
+  "tables": {
+    "trials": 60,
+    "epochs": 3600,
+    "phase3": 6,
+    "summaries": 8604,
+    "confirmation": 324,
+    "intervals": 29,
+    "baseline": 18
+  },
+  "plots": 6
+}

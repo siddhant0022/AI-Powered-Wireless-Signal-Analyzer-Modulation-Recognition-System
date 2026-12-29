@@ -1,1 +1,4 @@
 *.sh text eol=lf
+# Preserve byte hashes in the sealed evaluation package.
+results_paper/validation_v1/** -text
+paper/validation/** text eol=lf

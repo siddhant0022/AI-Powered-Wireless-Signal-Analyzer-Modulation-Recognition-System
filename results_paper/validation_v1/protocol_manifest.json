@@ -1,0 +1,633 @@
+{
+  "id": "validation_v1",
+  "meta": {
+    "git": "b1136bbf6ea617a20af652c58871ff4ea43e1036",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+    "numpy": "2.5.4",
+    "torch": "2.14.1+cpu",
+    "scipy": "1.18.1",
+    "threads": 3,
+    "device": "cpu",
+    "utc": "2026-12-29T10:50:49.140958+00:00",
+    "training": false
+  },
+  "development": "historical, v1 and v2",
+  "calibration": {
+    "seed": 3026,
+    "snrs": [
+      -20,
+      -18,
+      -16,
+      -14,
+      -12,
+      -10,
+      -8,
+      -6,
+      -4,
+      -2,
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18
+    ],
+    "channels": [
+      "awgn",
+      "fading"
+    ],
+    "windows": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "normal_reps": 3,
+    "fault_reps": 2,
+    "modulations": [
+      "BPSK",
+      "QPSK",
+      "8PSK",
+      "QAM16",
+      "QAM64",
+      "PAM4",
+      "GFSK",
+      "CPFSK",
+      "WBFM",
+      "AM-DSB",
+      "AM-SSB"
+    ],
+    "families": [
+      "none",
+      "jamming_tone",
+      "clipping",
+      "impulsive_noise",
+      "unknown_ofdm",
+      "unknown_chirp"
+    ],
+    "cfo_max": 0.01,
+    "samples": 2048,
+    "window_size": 128,
+    "min_power_exclusive": 1e-06
+  },
+  "confirmation": {
+    "seed": 4026,
+    "snrs": [
+      -20,
+      -18,
+      -16,
+      -14,
+      -12,
+      -10,
+      -8,
+      -6,
+      -4,
+      -2,
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18
+    ],
+    "channels": [
+      "awgn",
+      "fading"
+    ],
+    "windows": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "normal_reps": 5,
+    "fault_reps": 3,
+    "modulations": [
+      "BPSK",
+      "QPSK",
+      "8PSK",
+      "QAM16",
+      "QAM64",
+      "PAM4",
+      "GFSK",
+      "CPFSK",
+      "WBFM",
+      "AM-DSB",
+      "AM-SSB"
+    ],
+    "families": [
+      "none",
+      "jamming_tone",
+      "clipping",
+      "impulsive_noise",
+      "unknown_ofdm",
+      "unknown_chirp",
+      "PPM4",
+      "DCSK",
+      "4FSK",
+      "multitone"
+    ],
+    "cfo_max": 0.01,
+    "samples": 2048,
+    "window_size": 128,
+    "min_power_exclusive": 1e-06
+  },
+  "specs": [
+    {
+      "cfg": {
+        "seed": 2026,
+        "passes": 20,
+        "batch_size": 256,
+        "alpha_s": 5.0,
+        "target_accuracy": 0.9,
+        "archive_sha256": "f764aebf7408d8cef0ffc3574e77bf3789967f4122e624952f52ffc63b44ccd8",
+        "smoke": false,
+        "source": "all/s2026/snr0.5_anom1.0",
+        "device": "cuda",
+        "bins": 15,
+        "temperature_bounds": [
+          0.01,
+          100.0
+        ],
+        "tau_grid": [
+          0.1,
+          0.95,
+          0.01
+        ],
+        "snr_confidence": "1/(1+sigma_db/alpha_s)",
+        "checkpoint_sha256": "5b419c937f216c93932bae8d4f5e8380e3afb90bb626650d09fe32f030c35707",
+        "binary_anom_threshold": 0.8135262727737427,
+        "dropout": 0.3,
+        "T_star": 1.1729370253170324,
+        "tau_star": 0.39,
+        "validation_target_met": true,
+        "validation_accepted": 2970
+      },
+      "dsp": {
+        "papr_f": 97.41935455067735,
+        "kurtosis": 2.7864996869498526,
+        "clipping_ratio": 0.015625
+      },
+      "epoch": 58,
+      "dsp_percentile": 99,
+      "fit": {
+        "seed": 2026,
+        "alpha_s": 5.0,
+        "deterministic_T": 1.1729370253170324,
+        "mixture_T": 1.0059498419600774,
+        "cutoffs": {
+          "joint_mc_det_T": {
+            "0.85": 0.32154178456471205,
+            "0.9": 0.3768052851545175,
+            "0.95": 0.41788881939813216
+          },
+          "joint_mc_mix_T": {
+            "0.85": 0.33803832613838675,
+            "0.9": 0.3894066410693593,
+            "0.95": 0.4406830327428204
+          },
+          "det": {
+            "0.85": 0.49563252558321397,
+            "0.9": 0.555515216800497,
+            "0.95": 0.5957169516431431
+          },
+          "det_T": {
+            "0.85": 0.47060539385955097,
+            "0.9": 0.54068523654429,
+            "0.95": 0.5725193151002133
+          },
+          "mc": {
+            "0.85": 0.4606872996892838,
+            "0.9": 0.5412071968496875,
+            "0.95": 0.5866579415062724
+          },
+          "mc_det_T": {
+            "0.85": 0.4254199835995318,
+            "0.9": 0.5156920111014573,
+            "0.95": 0.560069272948976
+          },
+          "mc_mix_T": {
+            "0.85": 0.4600314909328115,
+            "0.9": 0.5410055586207526,
+            "0.95": 0.5860719543009683
+          },
+          "negative_entropy": {
+            "0.85": -1.2361143403701012,
+            "0.9": -0.9149611222829733,
+            "0.95": -0.7611201198759774
+          },
+          "negative_energy": {
+            "0.85": 4.065616252779828,
+            "0.9": 5.527779990520117,
+            "0.95": 6.5997520656814075
+          }
+        }
+      },
+      "mc_cut": 0.6713431477546692,
+      "windows": {
+        "1": {
+          "probability": 0.54068523654429,
+          "mean_logits": 0.54068523654429,
+          "joint_mc": 0.3768052851545175
+        },
+        "2": {
+          "probability": 0.5021276142115427,
+          "mean_logits": 0.5074340024729228,
+          "joint_mc": 0.31133421243982595
+        },
+        "4": {
+          "probability": 0.4951646470125053,
+          "mean_logits": 0.5076878005851356,
+          "joint_mc": 0.29980472718209034
+        },
+        "8": {
+          "probability": 0.4756484955080379,
+          "mean_logits": 0.502673070667675,
+          "joint_mc": 0.2814469187359712
+        },
+        "16": {
+          "probability": 0.46920145494011145,
+          "mean_logits": 0.5069704212564801,
+          "joint_mc": 0.2779824592894027
+        }
+      }
+    },
+    {
+      "cfg": {
+        "seed": 2027,
+        "passes": 20,
+        "batch_size": 256,
+        "alpha_s": 5.0,
+        "target_accuracy": 0.9,
+        "archive_sha256": "f764aebf7408d8cef0ffc3574e77bf3789967f4122e624952f52ffc63b44ccd8",
+        "smoke": false,
+        "source": "all/s2027/snr0.5_anom1.0",
+        "device": "cuda",
+        "bins": 15,
+        "temperature_bounds": [
+          0.01,
+          100.0
+        ],
+        "tau_grid": [
+          0.1,
+          0.95,
+          0.01
+        ],
+        "snr_confidence": "1/(1+sigma_db/alpha_s)",
+        "checkpoint_sha256": "81c1e0572587cca3b0c5516aa821740f551d38d09c78170a391a93f5e9682496",
+        "binary_anom_threshold": 0.87196284532547,
+        "dropout": 0.3,
+        "T_star": 1.057175737321815,
+        "tau_star": 0.38,
+        "validation_target_met": true,
+        "validation_accepted": 2958
+      },
+      "dsp": {
+        "papr_f": 97.41935455067735,
+        "kurtosis": 2.7864996869498526,
+        "clipping_ratio": 0.015625
+      },
+      "epoch": 55,
+      "dsp_percentile": 99,
+      "fit": {
+        "seed": 2027,
+        "alpha_s": 5.0,
+        "deterministic_T": 1.057175737321815,
+        "mixture_T": 0.9058388143758748,
+        "cutoffs": {
+          "joint_mc_det_T": {
+            "0.85": 0.3288307254738134,
+            "0.9": 0.38156483136901687,
+            "0.95": 0.4168945029934929
+          },
+          "joint_mc_mix_T": {
+            "0.85": 0.35339282085146934,
+            "0.9": 0.39132012219648427,
+            "0.95": 0.4578947109508965
+          },
+          "det": {
+            "0.85": 0.4834591773081844,
+            "0.9": 0.5221788998222171,
+            "0.95": 0.6036611872570539
+          },
+          "det_T": {
+            "0.85": 0.4714657609946875,
+            "0.9": 0.5178984551128772,
+            "0.95": 0.5825482593605436
+          },
+          "mc": {
+            "0.85": 0.4539143702879012,
+            "0.9": 0.504224915779355,
+            "0.95": 0.569748734194974
+          },
+          "mc_det_T": {
+            "0.85": 0.4424027524328224,
+            "0.9": 0.49912647969063373,
+            "0.95": 0.5477425707615096
+          },
+          "mc_mix_T": {
+            "0.85": 0.46651350411939035,
+            "0.9": 0.5175200233479901,
+            "0.95": 0.5923119130457141
+          },
+          "negative_entropy": {
+            "0.85": -1.3878893288939051,
+            "0.9": -0.9743025018686869,
+            "0.95": -0.8436324602734372
+          },
+          "negative_energy": {
+            "0.85": 3.586552985013142,
+            "0.9": 4.826811523271485,
+            "0.95": 5.768450077759011
+          }
+        }
+      },
+      "mc_cut": 0.7189794182777405,
+      "windows": {
+        "1": {
+          "probability": 0.5178984551128772,
+          "mean_logits": 0.5178984551128772,
+          "joint_mc": 0.38156483136901687
+        },
+        "2": {
+          "probability": 0.47557088716586804,
+          "mean_logits": 0.4880512147698998,
+          "joint_mc": 0.30629022457225996
+        },
+        "4": {
+          "probability": 0.36157517988871574,
+          "mean_logits": 0.438530558435071,
+          "joint_mc": 0.23176222910737326
+        },
+        "8": {
+          "probability": 0.3365164989797879,
+          "mean_logits": 0.3918418632368408,
+          "joint_mc": 0.21158049045339844
+        },
+        "16": {
+          "probability": 0.3081921236720997,
+          "mean_logits": 0.36040552154934163,
+          "joint_mc": 0.1654203456133558
+        }
+      }
+    },
+    {
+      "cfg": {
+        "seed": 2028,
+        "passes": 20,
+        "batch_size": 256,
+        "alpha_s": 5.0,
+        "target_accuracy": 0.9,
+        "archive_sha256": "f764aebf7408d8cef0ffc3574e77bf3789967f4122e624952f52ffc63b44ccd8",
+        "smoke": false,
+        "source": "all/s2028/snr0.5_anom1.0",
+        "device": "cuda",
+        "bins": 15,
+        "temperature_bounds": [
+          0.01,
+          100.0
+        ],
+        "tau_grid": [
+          0.1,
+          0.95,
+          0.01
+        ],
+        "snr_confidence": "1/(1+sigma_db/alpha_s)",
+        "checkpoint_sha256": "d57c950afb27ee0288f97908132b68d0797a5693f8e038dae66eaaa4b04e7988",
+        "binary_anom_threshold": 0.8141183853149414,
+        "dropout": 0.3,
+        "T_star": 1.1648203095253118,
+        "tau_star": 0.41,
+        "validation_target_met": true,
+        "validation_accepted": 2867
+      },
+      "dsp": {
+        "papr_f": 97.41935455067735,
+        "kurtosis": 2.7864996869498526,
+        "clipping_ratio": 0.015625
+      },
+      "epoch": 46,
+      "dsp_percentile": 99,
+      "fit": {
+        "seed": 2028,
+        "alpha_s": 5.0,
+        "deterministic_T": 1.1648203095253118,
+        "mixture_T": 0.9453452410713881,
+        "cutoffs": {
+          "joint_mc_det_T": {
+            "0.85": 0.3701355407991768,
+            "0.9": 0.40623876676670223,
+            "0.95": 0.4334153095898357
+          },
+          "joint_mc_mix_T": {
+            "0.85": 0.39229046351363883,
+            "0.9": 0.43051170474888817,
+            "0.95": 0.473145883749776
+          },
+          "det": {
+            "0.85": 0.5312986015337802,
+            "0.9": 0.5764393573005726,
+            "0.95": 0.6290855411876466
+          },
+          "det_T": {
+            "0.85": 0.5145659176478333,
+            "0.9": 0.5543553468629198,
+            "0.95": 0.6038072653959715
+          },
+          "mc": {
+            "0.85": 0.5172616238823423,
+            "0.9": 0.5616254253953639,
+            "0.95": 0.6036720476755216
+          },
+          "mc_det_T": {
+            "0.85": 0.4960275307436913,
+            "0.9": 0.5367822690993576,
+            "0.95": 0.5785344790380355
+          },
+          "mc_mix_T": {
+            "0.85": 0.5211075355105754,
+            "0.9": 0.5703659154020612,
+            "0.95": 0.6169546755807931
+          },
+          "negative_entropy": {
+            "0.85": -1.008298223143655,
+            "0.9": -0.8557593242217351,
+            "0.95": -0.7772414086805655
+          },
+          "negative_energy": {
+            "0.85": 5.491498910558814,
+            "0.9": 6.627321837710459,
+            "0.95": 7.2942132455115996
+          }
+        }
+      },
+      "mc_cut": 0.591029167175293,
+      "windows": {
+        "1": {
+          "probability": 0.5543553468629198,
+          "mean_logits": 0.5543553468629198,
+          "joint_mc": 0.40623876676670223
+        },
+        "2": {
+          "probability": 0.5338154763590137,
+          "mean_logits": 0.5448628195915313,
+          "joint_mc": 0.3574706354860245
+        },
+        "4": {
+          "probability": 0.5314555522652048,
+          "mean_logits": 0.5486862437881723,
+          "joint_mc": 0.3442345699592458
+        },
+        "8": {
+          "probability": 0.5264532810179691,
+          "mean_logits": 0.5498752785446022,
+          "joint_mc": 0.33125686710176266
+        },
+        "16": {
+          "probability": 0.5221365035329664,
+          "mean_logits": 0.5466251816318943,
+          "joint_mc": 0.3207039654998674
+        }
+      }
+    }
+  ],
+  "calibration_files": {
+    "fit.json": "ecd0e7432164a4a54400a89ef28f59a9b3f2e971cb8daae6b15250d95f55e3ba",
+    "partition.json": "34810d05e95a5ea30024d079789b703d20f321b8d6a3075113ab6e91e64511a1",
+    "recordings.npz": "2112f07d69a23b6fca47c65040c8899f19867ab0e1d7adc8e262c364267fd47c",
+    "s2026.npz": "49594891bcb81afc4e725af63dce7b0c0825b6571ac6c2d77dea77af576101f9",
+    "s2027.npz": "23e3cdaedd686ca482193f70f94021d76c13fd6af5009e747b50dadab2e54aca",
+    "s2028.npz": "0ed7e08702c45753cfc6d6aa35da5fb47a31dc4063881aac63aae2fe06362e41",
+    "started.json": "be7c3b72628c7e2d27f9e3b88fc704aa47b46fa7ec6ab33a133a5b0599a91399"
+  },
+  "domain": "Physical-Layer Wireless Signal Diagnosis & Uncertainty-Aware Automatic Modulation Classification",
+  "protocol": "# Physical-Layer Wireless Signal Diagnosis & Uncertainty-Aware Automatic Modulation Classification\n\nIndependent simulated evaluation data. No over-the-air observations. Historical scores, v1 cutoffs and prior random-entropy studies are development evidence. Only root 3026 fits new comparisons. Root 4026 is reserved for one frozen inference pass after the manifest and SHA-256 file are written. After observation, changes must be identified under exploratory_post_confirmation/ and require a fresh confirmation seed. The guard covers byte hashes, policies and one exclusive directory. This is a local preregistration, not a third-party time stamp.\n\nUse one independent SeedSequence child per recording (spawn key equal to its local index, global recording_id = root \u00d7 100000 + index). All groups contain 2048 contiguous I/Q samples with one transmitted source, phase trajectory, frequency offset uniform \u00b10.01 cycles/sample, channel taps and noise stream. Split into 16 non-overlapping 128-sample windows. Keep finite recordings only if every window has mean power above 1e-6. Fail on bad groups, duplicates or overlap, never replace samples. Normalize each window. The design JSON gives every class and SNR. Cross the 20 SNRs with AWGN and 3-tap Rayleigh plus AWGN. Per cell, 3026 has 3 examples per supported class and 2 per trained anomaly. For 4026 use 5 per supported class and 3 per challenge family. Tone, component clipping and impulses affect a uniformly chosen supported waveform. OFDM and chirp are supervised out-of-scope cases. Four-position pulse modulation, differential chaos shift keying, continuous-phase 4FSK and a five-carrier random-phase multitone are unfamiliar to the fitted models. A learned type cannot correctly name an unfamiliar family. Report design prevalence, without extrapolation to receivers.\n\nReuse the frozen Phase 3 deterministic T, original joint tau, DSP percentiles and binary cutoff. Fit Tmc via fixed-draw mixture NLL on 3026 normals at W1 only, and the MC comparison binary cutoff by max F1 on 3026 first windows with ties favoring the higher cutoff. For fair nine-way comparison maximize coverage separately on 3026 normals at targets .85/.90/.95 over attainable boundaries, ties intact. For all nine methods the manifest stores the cutoffs. det and det_T use deterministic maximum, mc uses average probability maximum at T=1, mc_det_T and mc_mix_T use the specified temperatures, negative entropy uses raw MC probabilities, negative energy uses log-sum-exp of deterministic logits, joint variants multiply the scaled MC maximum by 1/(1+population SNR spread/5 dB). Report original tau separately in operational arms. Null means infeasible. Use first windows for frame comparisons, keeping recordings intact. Compare rank accuracy at floor(45% n), with stable ordering for ties. No outcome-dependent threshold choice on confirmation.\n\nReport accuracy, coverage, selective risk, wrong accepts per normal, AURC (right endpoints grouped at ties), ECE (15 equal bins), NLL and summed multiclass Brier on normals. Tiers below 0, 0 through 9, at least 10 dB use global cutoffs. Primary paired contrast is deterministic maximum minus common-search joint at the .90 target. For 1000 paired percentile replicates resample whole groups within modulation \u00d7 channel \u00d7 SNR and average over identical model seeds. Keep seed sample SD separate. Secondary comparisons are descriptive. No equivalence margin.\n\nW = 1,2,4,8,16 uses matched prefixes with softmax at deterministic T averaged across windows or applied after logit averaging, versus original MC probabilities with total SNR spread. Fit W-specific .90 cutoffs on 3026 normals only. All three use the same MC anomaly trace for a fixed detection control. Operational arms on W1 and W16 use no alarm or gate for det, binary plus transported W1 maximum cutoff for det_gate, original MC binary and joint gates for mc_gate, then checks and rules. Compare stochastic binary replacement and leave out conditions 2\u20136 in turn, allowing fallback. Report decisions, misses, alarm/deferral and incorrect attribution, ROC and trapezoidal PR areas, confidence and score quantiles per family. Rule 1 uses malformed-input fixtures separately. Compare the production analysis function to vectorized results with cached outputs. Batched RNG differs from per-request reset. Reuse a single shared encoder pass and deterministic plus 20 dropout head evaluations. The 3026 rehearsal only uses one-hot deterministic types for record-level dry-run diagnostics. No calibration depends on those types.",
+  "source": {
+    "paper/validation/protocol.py": "cf5547143674422a40317823722242ab2b0fb2764442b1784ebea1b4e7282ab2",
+    "paper/validation/records.py": "eae3e626eca0265616bddf9954060b6c1363d591f587a9da4009c9734fca11a1",
+    "paper/validation/outcomes.py": "83a23b28aeba627e2bd9960d47583e14cd79b6ed9fb52e74f73bd165b3aa4df7",
+    "paper/validation/PROTOCOL.md": "ece7ed1d84e289b74809874599e3a1f021b55ce6a0d8c53421bb7fcbfd415fe6",
+    "simulator.py": "363ec1b120587af7a4f72df3dd85b59984e05dfafddb2475b976a57140b49148",
+    "model.py": "6ef0da990ac106484729916d7143e6408ec15b79252ccd3452b46707ae502f02",
+    "checks.py": "9939294f9ad300a1f0f32206f3783eab7395c464b641904753569f9b5bd808be",
+    "rules.py": "f8ce5686306959a95c0a833bbf434016a590ea07381ecbe18c4d571ae66e14cb",
+    "api/inference.py": "1dde5fddd4313047224b4906540859ccc77b5389d014c8f698a46041ddc0521b",
+    "calibration.py": "8d86928c5c0c9180439aa215cc8d1b2043f1f1b36ce7d0afd83954c53d483916",
+    "anomaly_metrics.py": "3467327c7da70dba6a8042234cea3ecc12e4dc59a3fcdc9ed9bf8dec782a2c10",
+    "research/selective.py": "3818639ebb041dbc54b3c6c0979c4e6e148ebc0cfba6d5a78df6513f5f04341e",
+    "research/diagnosis.py": "16cbfea2c181084a9716dc0e8d49f0cf4d01dcd59f36ccfa9325a231b41c9415",
+    "research/v2/records.py": "12f5c5adc99d11e22ba7c4182a7d26babd279569748454f0f3f00459dafef8fc",
+    "research/v2/study.py": "e7035a9dd83d842fe0a4802a960effcea0abade1425c6e49a7bfb2140b1b6ffd",
+    "research/v2/measure.py": "216aed424ec3f200c0ba1064d6bd7151f4c405d6e1e124fe0edea2137f6d7adb",
+    "paper/protocol.py": "c5fc0a33efce3e29c46c6e047c44f97d1da0476a6b08b3d89f9626542e333416"
+  },
+  "archives": {
+    "simulated": {
+      "file": "data\\signal_dataset.npz",
+      "sha256": "f764aebf7408d8cef0ffc3574e77bf3789967f4122e624952f52ffc63b44ccd8",
+      "expected": "f764aebf7408d8cef0ffc3574e77bf3789967f4122e624952f52ffc63b44ccd8",
+      "matches_study": true,
+      "splits": {
+        "train": {
+          "n": 36100,
+          "sha256": "8a8fecfbcd0c6f79bd235d5c4b7338210601c04c6bb9da5d3ad7dca8129bbbf5"
+        },
+        "val": {
+          "n": 7741,
+          "sha256": "a043652e32f391b74cd67af05f08a35729afedc2b5331332a793393be40b96d2"
+        },
+        "test": {
+          "n": 7659,
+          "sha256": "809a8ff4f734487f8d1a2943e247aa96b8449c15a93bf5a79fd79fe8074bc0a7"
+        }
+      },
+      "fields": {
+        "X": "53ffd86e9c555016a7c9b6aa0beee02c57d3976630306d8f76b132120761b179",
+        "mod": "b976c781f048676b8ae2092ee7f31715de5188c50cb44dbf017d3fb9e44e07e8",
+        "snr": "7e9d022c8e98134e938e7efcb305c2b795e8a938a09f4db95dc661a7788814e8",
+        "channel": "fcffc46d61f2e9feaf78724d125b138796ac7f55dbed00016e27ab44fc7e5076",
+        "anomaly": "69ef64cea84934977508ad2f953c9bc2760c1ab9698872b25d6b90a420dc89d3",
+        "anomaly_type": "1e18c42ace16dabec8562a493621431db4a71c51d6fcc094a18b16db92a6c3c6",
+        "quality": "37b4b42b60f6678375c11ca0b7fcc08febb208644f761c155954ba50ac125a7c",
+        "split": "ed44b4a474f2b3a9145a7a80d0f193b17f362ecc07e1e1a6821b13e956f3135c",
+        "cfo": "ea628eb7586db215961d125441776b409667a9a3913ffe282f2f02630e8c001f"
+      },
+      "max_power_error": 2.384185791015625e-07,
+      "duplicates": {},
+      "recording_ids_available": false
+    },
+    "radioml": {
+      "file": "data\\radioml_2016a.npz",
+      "sha256": "a67e9b46d963afe43ca749311a1523935a9d8a7663a0f7a2f73614a8be98cb1e",
+      "expected": "cf1d0fee004f9c25bb155508dd777dc1dc0b179fde8967d1a1c602aea3a04bcf",
+      "matches_study": false,
+      "splits": {
+        "train": {
+          "n": 154000,
+          "sha256": "34c4b5c553eb223a9ed00f8eab349e729bf55c0be7d9d4f778e5c9c40bc442e9"
+        },
+        "val": {
+          "n": 33000,
+          "sha256": "b5954983b10e2f1d59899adf28b4e9224c9761f6dd2d25e17c6d88f80917132d"
+        },
+        "test": {
+          "n": 33000,
+          "sha256": "6202e031e9bad9fe984845d9b0be609487ca52f7ea3cf4290c0338c2cfc075ce"
+        }
+      },
+      "fields": {
+        "X": "2414e8f6c2d3e899516b654164beded2038fd92ab641c4dbe0db8d1e1a4347ad",
+        "mod": "c3d9e8de338fa2bca99281c3ae8c14df61d472c2c2ac138eb117f6c425883c68",
+        "snr": "47c8eceba46938fd8ee52f2ac590b33d0970d261af3957f0f13c9bcfcfd6c6a7",
+        "split": "bff853cdf70c1a0d706dadda66542d5c6a1abe7ddfd26f54424119374ea02121"
+      },
+      "max_power_error": 2.384185791015625e-07,
+      "duplicates": {},
+      "recording_ids_available": false
+    },
+    "narrow": {
+      "file": "data\\signal_dataset_cfo0001.npz",
+      "sha256": "d83418de83f78db93dbadb66da64d44fce471923335369b13d5e76290dfee31c",
+      "expected": null,
+      "matches_study": null,
+      "splits": {
+        "train": {
+          "n": 36100,
+          "sha256": "8a8fecfbcd0c6f79bd235d5c4b7338210601c04c6bb9da5d3ad7dca8129bbbf5"
+        },
+        "val": {
+          "n": 7741,
+          "sha256": "a043652e32f391b74cd67af05f08a35729afedc2b5331332a793393be40b96d2"
+        },
+        "test": {
+          "n": 7659,
+          "sha256": "809a8ff4f734487f8d1a2943e247aa96b8449c15a93bf5a79fd79fe8074bc0a7"
+        }
+      },
+      "fields": {
+        "X": "e966342c90866be12f9c16cd605a3964eebce4ab5bb46cd0d0d0f3fe3c51c58e",
+        "mod": "b976c781f048676b8ae2092ee7f31715de5188c50cb44dbf017d3fb9e44e07e8",
+        "snr": "7e9d022c8e98134e938e7efcb305c2b795e8a938a09f4db95dc661a7788814e8",
+        "channel": "fcffc46d61f2e9feaf78724d125b138796ac7f55dbed00016e27ab44fc7e5076",
+        "anomaly": "69ef64cea84934977508ad2f953c9bc2760c1ab9698872b25d6b90a420dc89d3",
+        "anomaly_type": "1e18c42ace16dabec8562a493621431db4a71c51d6fcc094a18b16db92a6c3c6",
+        "quality": "37b4b42b60f6678375c11ca0b7fcc08febb208644f761c155954ba50ac125a7c",
+        "split": "ed44b4a474f2b3a9145a7a80d0f193b17f362ecc07e1e1a6821b13e956f3135c"
+      },
+      "max_power_error": 2.384185791015625e-07,
+      "duplicates": {},
+      "recording_ids_available": false
+    }
+  }
+}

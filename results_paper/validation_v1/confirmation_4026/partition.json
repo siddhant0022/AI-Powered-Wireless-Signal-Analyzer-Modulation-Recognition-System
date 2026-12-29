@@ -1,0 +1,74 @@
+{
+  "design": {
+    "seed": 4026,
+    "snrs": [
+      -20,
+      -18,
+      -16,
+      -14,
+      -12,
+      -10,
+      -8,
+      -6,
+      -4,
+      -2,
+      0,
+      2,
+      4,
+      6,
+      8,
+      10,
+      12,
+      14,
+      16,
+      18
+    ],
+    "channels": [
+      "awgn",
+      "fading"
+    ],
+    "windows": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "normal_reps": 5,
+    "fault_reps": 3,
+    "modulations": [
+      "BPSK",
+      "QPSK",
+      "8PSK",
+      "QAM16",
+      "QAM64",
+      "PAM4",
+      "GFSK",
+      "CPFSK",
+      "WBFM",
+      "AM-DSB",
+      "AM-SSB"
+    ],
+    "families": [
+      "none",
+      "jamming_tone",
+      "clipping",
+      "impulsive_noise",
+      "unknown_ofdm",
+      "unknown_chirp",
+      "PPM4",
+      "DCSK",
+      "4FSK",
+      "multitone"
+    ],
+    "cfo_max": 0.01,
+    "samples": 2048,
+    "window_size": 128,
+    "min_power_exclusive": 1e-06
+  },
+  "normalized_sha256": "140770b029ebc7138767b8d911ee566fe6efdde38fa688c2cc53415f33a0e911",
+  "archive": "7dc6a9b76affcd00d2544936de870b40edf1909716fe87f9482d4d00faff315d",
+  "n": 3280,
+  "duplicates": 0,
+  "overlap": 0
+}

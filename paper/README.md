@@ -1,4 +1,12 @@
-# Paper experiments
+# Uncertainty-Aware Multi-Task Learning for Wireless Signal Diagnosis: Selective Recognition, Anomaly Detection, and Cross-Dataset Generalization
+
+**Problem statement**
+
+Given a short baseband I/Q frame of shape (2, 128), how can one system jointly recognize modulation, estimate continuous SNR, diagnose physical-layer faults and use calibrated confidence to abstain when a label is unreliable?
+
+The primary architectural base is the one-dimensional residual CNN for raw I/Q by T. J. O'Shea, T. Roy and T. C. Clancy (2018). The CCLDNN of Z. He and X. Zeng (2024) is the RadioML 2016.10A benchmark reference.
+
+[Independent simulated validation](../results_paper/validation_v1/REPORT.md) | [Revised IEEE paper](../results_paper/validation_v1/manuscript.pdf) | [Evidence matrix](../results_paper/validation_v1/claim_to_evidence_matrix.md)
 
 Run from the project root after installing `requirements.txt`. Both archives must be in `DATA_DIR` for the full suite. Use the original standard-CFO `signal_dataset.npz` and the converted `radioml_2016a.npz`. The converter uses the simulator's class IDs, regardless of the key order in the source pickle.
 

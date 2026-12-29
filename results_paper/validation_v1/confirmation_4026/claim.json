@@ -1,0 +1,15 @@
+{
+  "sha256": "8a1e8d1304a670afc6d3a84dfc40ef6eacf7f0be2245d53e99e089998eb09084",
+  "meta": {
+    "git": "b1136bbf6ea617a20af652c58871ff4ea43e1036",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "python": "3.14.8 (tags/v3.14.8:8e6e75d, Sep 30 2026, 18:19:33) [MSC v.1944 64 bit (AMD64)]",
+    "numpy": "2.5.4",
+    "torch": "2.14.1+cpu",
+    "scipy": "1.18.1",
+    "threads": 3,
+    "device": "cpu",
+    "utc": "2026-12-29T10:51:13.715253+00:00",
+    "training": false
+  }
+}

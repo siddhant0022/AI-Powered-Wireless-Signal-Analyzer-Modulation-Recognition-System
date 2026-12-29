@@ -1,0 +1,10 @@
+{
+  "seed": 61153,
+  "warm": 8,
+  "repeats": 50,
+  "threads": 3,
+  "code": "99464ab3c32a917603b63840962ae9f1b27d90435cda25c5d5775f31ee990826",
+  "model": "5b419c937f216c93932bae8d4f5e8380e3afb90bb626650d09fe32f030c35707",
+  "order": "random permutation per block",
+  "note": "Private timing clone. HTTP default argument 20 ignored by deterministic predictor. No decisions retained."
+}

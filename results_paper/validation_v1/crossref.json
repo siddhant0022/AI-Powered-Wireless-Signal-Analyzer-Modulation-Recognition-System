@@ -1,0 +1,145 @@
+[
+  {
+    "title": "Over-the-Air Deep Learning Based Radio Signal Classification",
+    "authors": [
+      "Timothy James O'Shea",
+      "Tamoghna Roy",
+      "T. Charles Clancy"
+    ],
+    "venue": "IEEE Journal of Selected Topics in Signal Processing",
+    "year": 2018,
+    "doi": "10.1109/jstsp.2018.2797022"
+  },
+  {
+    "title": "Research on Communication Signal Modulation Recognition Based on a CCLDNN",
+    "authors": [
+      "Zijin He",
+      "Xiaodong Zeng"
+    ],
+    "venue": "Electronics",
+    "year": 2024,
+    "doi": "10.3390/electronics13091604"
+  },
+  {
+    "title": "Deep Learning-Based SNR Estimation",
+    "authors": [
+      "Shilian Zheng",
+      "Shurun Chen",
+      "Tao Chen",
+      "Zhuang Yang",
+      "Zhijin Zhao",
+      "Xiaoniu Yang"
+    ],
+    "venue": "IEEE Open Journal of the Communications Society",
+    "year": 2024,
+    "doi": "10.1109/ojcoms.2024.3436640"
+  },
+  {
+    "title": "Binary Transformer Detectors for Automatic Modulation Detection Under Realistic Radio Frequency Impairment Conditions",
+    "authors": [
+      "AnuraagChandra Singh Thakur",
+      "Masudul Imtiaz"
+    ],
+    "venue": "Signals",
+    "year": 2026,
+    "doi": "10.3390/signals7030052"
+  },
+  {
+    "title": "Deep Learning for Automatic Modulation Classification: A Review",
+    "authors": [
+      "AnuraagChandra Singh Thakur",
+      "Masudul Imtiaz"
+    ],
+    "venue": "Electronics",
+    "year": 2026,
+    "doi": "10.3390/electronics15102163"
+  },
+  {
+    "title": "A survey of traditional and advanced automatic modulation classification techniques, challenges, and some novel trends",
+    "authors": [
+      "Mohamed A. Abdel‐Moneim",
+      "Walid El‐Shafai",
+      "Nariman Abdel‐Salam",
+      "El‐Sayed M. El‐Rabaie",
+      "Fathi E. Abd El‐Samie"
+    ],
+    "venue": "International Journal of Communication Systems",
+    "year": 2021,
+    "doi": "10.1002/dac.4762"
+  },
+  {
+    "title": "A comparison of SNR estimation techniques for the AWGN channel",
+    "authors": [
+      "D.R. Pauluzzi",
+      "N.C. Beaulieu"
+    ],
+    "venue": "IEEE Transactions on Communications",
+    "year": 2000,
+    "doi": "10.1109/26.871393"
+  },
+  {
+    "title": "MCNet: An Efficient CNN Architecture for Robust Automatic Modulation Classification",
+    "authors": [
+      "Thien Huynh-The",
+      "Cam-Hao Hua",
+      "Quoc-Viet Pham",
+      "Dong-Seong Kim"
+    ],
+    "venue": "IEEE Communications Letters",
+    "year": 2020,
+    "doi": "10.1109/lcomm.2020.2968030"
+  },
+  {
+    "title": "The Importance of Expert Knowledge for Automatic Modulation Open Set Recognition",
+    "authors": [
+      "Taotao Li",
+      "Zhenyu Wen",
+      "Yang Long",
+      "Zhen Hong",
+      "Shilian Zheng",
+      "Li Yu",
+      "Bo Chen",
+      "Xiaoniu Yang",
+      "Ling Shao"
+    ],
+    "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+    "year": 2023,
+    "doi": "10.1109/tpami.2023.3294505"
+  },
+  {
+    "title": "Unsupervised Wireless Spectrum Anomaly Detection With Interpretable Features",
+    "authors": [
+      "Sreeraj Rajendran",
+      "Wannes Meert",
+      "Vincent Lenders",
+      "Sofie Pollin"
+    ],
+    "venue": "IEEE Transactions on Cognitive Communications and Networking",
+    "year": 2019,
+    "doi": "10.1109/tccn.2019.2911524"
+  },
+  {
+    "title": "MSTFFNet: Multi-Scale Time-Frequency Fusion with Self-Estimated SNR Conditioning for Robust Automatic Modulation Recognition",
+    "authors": [
+      "Zhiyuan Wu",
+      "Xin Xiang",
+      "Pengyu Dong",
+      "Rui Wang",
+      "Guo Xiao"
+    ],
+    "venue": "Sensors",
+    "year": 2026,
+    "doi": "10.3390/s26165208"
+  },
+  {
+    "title": "A Survey of Deep Transfer Learning in Automatic Modulation Classification",
+    "authors": [
+      "Xiang Wang",
+      "Yurui Zhao",
+      "Zhitao Huang"
+    ],
+    "venue": "IEEE Transactions on Cognitive Communications and Networking",
+    "year": 2025,
+    "doi": "10.1109/tccn.2025.3558027"
+  }
+]

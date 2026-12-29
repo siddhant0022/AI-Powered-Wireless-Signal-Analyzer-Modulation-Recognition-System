@@ -1,0 +1,270 @@
+{
+  "domain": "Physical-Layer Wireless Signal Diagnosis & Uncertainty-Aware Automatic Modulation Classification",
+  "verification": "Crossref issued years for journal articles. Original proceedings and arXiv records for the cited editions. Null DOI means only a proceedings URL verified.",
+  "papers": [
+    {
+      "title": "Over-the-Air Deep Learning Based Radio Signal Classification",
+      "authors": [
+        "Timothy James O'Shea",
+        "Tamoghna Roy",
+        "T. Charles Clancy"
+      ],
+      "venue": "IEEE Journal of Selected Topics in Signal Processing",
+      "year": 2018,
+      "doi": "10.1109/jstsp.2018.2797022",
+      "url": "https://doi.org/10.1109/jstsp.2018.2797022",
+      "id": 1,
+      "role": "research",
+      "scope": "Primary base. Raw I/Q residual classification on synthetic and over-the-air signals. Transfer depends on receiver conditions."
+    },
+    {
+      "title": "Research on Communication Signal Modulation Recognition Based on a CCLDNN",
+      "authors": [
+        "Zijin He",
+        "Xiaodong Zeng"
+      ],
+      "venue": "Electronics",
+      "year": 2024,
+      "doi": "10.3390/electronics13091604",
+      "url": "https://doi.org/10.3390/electronics13091604",
+      "id": 2,
+      "role": "research",
+      "scope": "Benchmark. CCLDNN on RadioML 2016.10A. Fig. 6 gives 79.27, 82.14 and 84.09 percent at 8, 10 and 12 dB. Unmatched split and budget."
+    },
+    {
+      "title": "Deep Learning-Based SNR Estimation",
+      "authors": [
+        "Shilian Zheng",
+        "Shurun Chen",
+        "Tao Chen",
+        "Zhuang Yang",
+        "Zhijin Zhao",
+        "Xiaoniu Yang"
+      ],
+      "venue": "IEEE Open Journal of the Communications Society",
+      "year": 2024,
+      "doi": "10.1109/ojcoms.2024.3436640",
+      "url": "https://doi.org/10.1109/ojcoms.2024.3436640",
+      "id": 3,
+      "role": "research",
+      "scope": "CNN-based SNR classification on simulated links. Discrete labels differ from continuous regression."
+    },
+    {
+      "title": "Binary Transformer Detectors for Automatic Modulation Detection Under Realistic Radio Frequency Impairment Conditions",
+      "authors": [
+        "AnuraagChandra Singh Thakur",
+        "Masudul Imtiaz"
+      ],
+      "venue": "Signals",
+      "year": 2026,
+      "doi": "10.3390/signals7030052",
+      "url": "https://doi.org/10.3390/signals7030052",
+      "id": 4,
+      "role": "research",
+      "scope": "Binary BPSK transformer detection under impairments. Detection in mixtures differs from multi-fault diagnosis."
+    },
+    {
+      "authors": [
+        "Chuan Guo",
+        "Geoff Pleiss",
+        "Yu Sun",
+        "Kilian Q. Weinberger"
+      ],
+      "title": "On Calibration of Modern Neural Networks",
+      "venue": "ICML, PMLR 70",
+      "year": 2017,
+      "url": "https://proceedings.mlr.press/v70/guo17a.html",
+      "doi": null,
+      "id": 5,
+      "role": "research",
+      "scope": "Temperature scaling for classification. Deterministic calibration need not transfer to averaged probabilities."
+    },
+    {
+      "authors": [
+        "Yarin Gal",
+        "Zoubin Ghahramani"
+      ],
+      "title": "Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning",
+      "venue": "ICML, PMLR 48",
+      "year": 2016,
+      "url": "https://proceedings.mlr.press/v48/gal16.html",
+      "doi": null,
+      "id": 6,
+      "role": "research",
+      "scope": "Dropout uncertainty approximation. Sampling alone does not guarantee calibration."
+    },
+    {
+      "title": "Deep Learning for Automatic Modulation Classification: A Review",
+      "authors": [
+        "AnuraagChandra Singh Thakur",
+        "Masudul Imtiaz"
+      ],
+      "venue": "Electronics",
+      "year": 2026,
+      "doi": "10.3390/electronics15102163",
+      "url": "https://doi.org/10.3390/electronics15102163",
+      "id": 7,
+      "role": "survey",
+      "scope": "Deep AMC architecture and dataset review. Motivates matched conditions."
+    },
+    {
+      "title": "A survey of traditional and advanced automatic modulation classification techniques, challenges, and some novel trends",
+      "authors": [
+        "Mohamed A. Abdel‐Moneim",
+        "Walid El‐Shafai",
+        "Nariman Abdel‐Salam",
+        "El‐Sayed M. El‐Rabaie",
+        "Fathi E. Abd El‐Samie"
+      ],
+      "venue": "International Journal of Communication Systems",
+      "year": 2021,
+      "doi": "10.1002/dac.4762",
+      "url": "https://doi.org/10.1002/dac.4762",
+      "id": 8,
+      "role": "survey",
+      "scope": "Traditional and learned AMC methods and practical challenges. Motivates domain checks."
+    },
+    {
+      "title": "A comparison of SNR estimation techniques for the AWGN channel",
+      "authors": [
+        "D.R. Pauluzzi",
+        "N.C. Beaulieu"
+      ],
+      "venue": "IEEE Transactions on Communications",
+      "year": 2000,
+      "doi": "10.1109/26.871393",
+      "url": "https://doi.org/10.1109/26.871393",
+      "id": 9,
+      "role": "comparative SNR benchmark",
+      "scope": "Comparative AWGN SNR estimator benchmark. Scope excludes the full diagnostic channel mixture."
+    },
+    {
+      "title": "MCNet: An Efficient CNN Architecture for Robust Automatic Modulation Classification",
+      "authors": [
+        "Thien Huynh-The",
+        "Cam-Hao Hua",
+        "Quoc-Viet Pham",
+        "Dong-Seong Kim"
+      ],
+      "venue": "IEEE Communications Letters",
+      "year": 2020,
+      "doi": "10.1109/lcomm.2020.2968030",
+      "url": "https://doi.org/10.1109/lcomm.2020.2968030",
+      "id": 10,
+      "role": "research",
+      "scope": "Efficient CNN for modulation classification. Different class and observation budgets."
+    },
+    {
+      "title": "The Importance of Expert Knowledge for Automatic Modulation Open Set Recognition",
+      "authors": [
+        "Taotao Li",
+        "Zhenyu Wen",
+        "Yang Long",
+        "Zhen Hong",
+        "Shilian Zheng",
+        "Li Yu",
+        "Bo Chen",
+        "Xiaoniu Yang",
+        "Ling Shao"
+      ],
+      "venue": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
+      "year": 2023,
+      "doi": "10.1109/tpami.2023.3294505",
+      "url": "https://doi.org/10.1109/tpami.2023.3294505",
+      "id": 11,
+      "role": "research",
+      "scope": "Open-set AMC with expert information. Motivates separating unfamiliar families from supervised faults."
+    },
+    {
+      "title": "Unsupervised Wireless Spectrum Anomaly Detection With Interpretable Features",
+      "authors": [
+        "Sreeraj Rajendran",
+        "Wannes Meert",
+        "Vincent Lenders",
+        "Sofie Pollin"
+      ],
+      "venue": "IEEE Transactions on Cognitive Communications and Networking",
+      "year": 2019,
+      "doi": "10.1109/tccn.2019.2911524",
+      "url": "https://doi.org/10.1109/tccn.2019.2911524",
+      "id": 12,
+      "role": "research",
+      "scope": "Unsupervised wireless spectrum anomaly detection. Different observation and label space."
+    },
+    {
+      "title": "MSTFFNet: Multi-Scale Time-Frequency Fusion with Self-Estimated SNR Conditioning for Robust Automatic Modulation Recognition",
+      "authors": [
+        "Zhiyuan Wu",
+        "Xin Xiang",
+        "Pengyu Dong",
+        "Rui Wang",
+        "Guo Xiao"
+      ],
+      "venue": "Sensors",
+      "year": 2026,
+      "doi": "10.3390/s26165208",
+      "url": "https://doi.org/10.3390/s26165208",
+      "id": 13,
+      "role": "research",
+      "scope": "Time-frequency fusion with SNR conditioning on RadioML. Distinguish representation and gradient paths."
+    },
+    {
+      "title": "A Survey of Deep Transfer Learning in Automatic Modulation Classification",
+      "authors": [
+        "Xiang Wang",
+        "Yurui Zhao",
+        "Zhitao Huang"
+      ],
+      "venue": "IEEE Transactions on Cognitive Communications and Networking",
+      "year": 2025,
+      "doi": "10.1109/tccn.2025.3558027",
+      "url": "https://doi.org/10.1109/tccn.2025.3558027",
+      "id": 14,
+      "role": "survey",
+      "scope": "Transfer-learning survey. Motivates matched domain probes before adaptation."
+    },
+    {
+      "authors": [
+        "Timothy J O'Shea",
+        "Nathan West"
+      ],
+      "title": "Radio Machine Learning Dataset Generation with GNU Radio",
+      "venue": "Proceedings of the 6th GNU Radio Conference",
+      "year": 2016,
+      "url": "https://pubs.gnuradio.org/index.php/grcon/article/view/11",
+      "doi": null,
+      "id": 15,
+      "role": "dataset provenance",
+      "scope": "Synthetic GNU Radio generation. No assumption of individual channel labels in the local archive."
+    },
+    {
+      "authors": [
+        "Anu Jagannath",
+        "Jithin Jagannath"
+      ],
+      "title": "Multi-task Learning Approach for Automatic Modulation and Wireless Signal Classification",
+      "venue": "arXiv:2101.10254",
+      "year": 2021,
+      "url": "https://arxiv.org/abs/2101.10254",
+      "doi": "10.48550/arXiv.2101.10254",
+      "id": 16,
+      "role": "research",
+      "scope": "Joint modulation and signal classification on heterogeneous wireless signals. Different auxiliary objectives."
+    },
+    {
+      "authors": [
+        "H. Xu",
+        "B. He",
+        "S. Wang"
+      ],
+      "title": "Joint Interference Detection and Identification via Adversarial Multi-task Learning",
+      "venue": "arXiv:2604.08607",
+      "year": 2026,
+      "url": "https://arxiv.org/abs/2604.08607",
+      "doi": "10.48550/arXiv.2604.08607",
+      "id": 17,
+      "role": "research",
+      "scope": "Adversarial interference detection and identification. Preprint, different interference taxonomy."
+    }
+  ]
+}

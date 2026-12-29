@@ -1,20 +1,28 @@
-# AI-Powered Wireless Signal Analyzer and Modulation Recognition System
+# Uncertainty-Aware Multi-Task Learning for Wireless Signal Diagnosis: Selective Recognition, Anomaly Detection, and Cross-Dataset Generalization
 
 **Siddhant Gupta, Shreyash Dwivedi, Ankit Tirkey**<br>
 Advisor: Dr. Deepika Rajpoot<br>
 Department of VLSI and Communication Technology (ECE-ACT), Galgotias College of Engineering and Technology, Greater Noida, India
 
+This research was conducted as part of the B.Tech capstone project *AI-Powered Wireless Signal Analyzer and Modulation Recognition System* at Galgotias College of Engineering and Technology.
+
 ## Abstract
 
-A 128-sample radio frame can contain too little evidence for a reliable modulation label. We evaluated a residual network that also estimates signal-to-noise ratio (SNR) and identifies five simulated faults. On normal simulated test frames, modulation accuracy was 54.83 ± 0.53% across three training seeds. Binary anomaly ROC-AUC was 0.940 ± 0.002. A validation-selected confidence gate retained 44.28 ± 1.00% of normal frames at 91.06 ± 0.42% accuracy. A two-task RadioML model achieved 62.68 ± 0.20% in domain and 25.85 ± 1.83% on simulated frames. These results quantify the cost of selective reporting and the sensitivity of short-frame recognition to the data source.
+A 128-sample radio frame can contain too little evidence for a reliable modulation label. We evaluated a residual network that also estimates signal-to-noise ratio (SNR) and identifies five simulated faults. On normal simulated test frames, modulation accuracy was 54.83 ± 0.53% across three training seeds. Binary anomaly ROC-AUC was 0.940 ± 0.002. A validation-selected confidence gate retained 44.28 ± 1.00% of normal frames at 91.06 ± 0.42% accuracy. A two-task RadioML model achieved 62.68 ± 0.20% in domain and 25.85 ± 1.83% on simulated frames. In a separate frozen simulation, deterministic confidence covered 46.08% at 90.07% accepted accuracy, compared with 44.70% at 91.01% for joint confidence. Longer recordings improved recognition but worsened calibration. Diagnostic rules reduced accepted faults while raising healthy false alarms.
 
 **Index Terms** — Automatic modulation classification, signal diagnostics, selective prediction, uncertainty calibration.
 
 ## I. Introduction
 
-A closed-set automatic modulation classifier must choose a label even when a frame contains interference or an unfamiliar waveform. For an operator, a plausible label on a clipped capture can be less useful than a warning to adjust gain. A useful analyzer should distinguish evidence about the waveform from evidence about measurement quality.
+**Problem statement**
 
-We make four contributions. First, we pair an eleven-class classifier with continuous SNR and two anomaly heads. Second, we separate gradient isolation from spectral features in a seven-arm ablation and measure transfer in both directions across datasets. Third, we select an abstention threshold on validation data and test its coverage cost. Fourth, we integrate model scores and measurable signal properties into an inspectable decision sequence with a browser interface.
+Given a short baseband I/Q frame of shape (2, 128), how can one system jointly recognize modulation, estimate continuous SNR, diagnose physical-layer faults and use calibrated confidence to abstain when a label is unreliable?
+
+The primary architectural base is the one-dimensional residual CNN for raw I/Q by T. J. O'Shea, T. Roy and T. C. Clancy (2018). The CCLDNN of Z. He and X. Zeng (2024) is the RadioML 2016.10A benchmark reference.
+
+A closed-set classifier labels even a clipped or unfamiliar signal. For a clipped capture, an operator may need a gain warning more than a modulation label.
+
+We combine eleven-class recognition, continuous SNR and two anomaly heads. A seven-arm study separates gradient isolation from spectral features. We test bidirectional transfer and validation-selected abstention, then integrate model scores and signal checks into an inspectable browser interface.
 
 ## II. Related Work
 
@@ -22,7 +30,9 @@ O'Shea et al. [1] studied radio classification with simulated and over-the-air d
 
 Thakur and Imtiaz [4] study binary transformer detection of BPSK under RF impairments and mixtures. Here the binary target is the presence of a simulated fault. Different labels, channel models and splits preclude a direct ranking. We use temperature scaling following Guo et al. [5] and dropout sampling motivated by Gal and Ghahramani [6]. Their combination requires an empirical check because averaging probabilities changes the predictor.
 
-Table I compares the reported tasks. A dash means the study did not establish that capability in the comparison. Calibration here means post-hoc probability calibration. Joint SNR requires simultaneous modulation and SNR outputs.
+Reviews of deep and conventional AMC [7,8] and a comparative AWGN study of SNR estimators [9] motivate separate checks of classification and regression. Efficient CNNs [10], expert-assisted open-set recognition [11], spectrum anomaly detection [12] and SNR-conditioned feature fusion [13] address complementary parts of this problem. Transfer research [14] and GNU Radio dataset generation [15] motivate explicit source controls. Multi-task studies couple modulation with signal class [16] or interference detection with identification [17]. Our question is whether extra stochastic computation or diagnostic rules improve decisions on the same short observations when the confidence targets are set in advance.
+
+In Table I, a dash denotes an unestablished capability. Calibration is post-hoc. Joint SNR requires simultaneous modulation and SNR outputs.
 
 **Comparative literature matrix**
 
@@ -139,7 +149,7 @@ Table III gives the four-head reference. Each residual block applies a same-widt
 | Block 3 | Two kernel-3 convolutions | 128 × 32 |
 | Pool 3 | Max, size and stride 2 | 128 × 16 |
 | Readout | Global mean and max, concatenate | 256 |
-| Shared | Dense 256 → 128, ReLU, dropout 0.3 | 128 |
+| Shared | Dense 256 → 128, ReLU, Dropout(0.3) | 128 |
 | Modulation | Linear 128 → 11 | 11 logits |
 | SNR | Linear 128 → 64, ReLU, linear 64 → 1 | 1 scaled SNR |
 | Detection | Linear 128 → 1 | 1 logit |
@@ -396,7 +406,7 @@ Table X groups the same simulated normals by channel and offset. E6 uses true ab
 | MC NLL | 1.184 ± 0.004 | 1.187 ± 0.004 |
 | MC Brier | 0.502 ± 0.002 | 0.503 ± 0.002 |
 
-Table XI separates deterministic and stochastic predictions. Expected calibration error (ECE) weights the absolute accuracy-confidence gap in 15 equal-width bins by occupancy. NLL uses nats and Brier sums squared class errors per frame. All three deterministic means improve slightly. All three MC means worsen. A scalar fitted to deterministic logits does not directly optimize a mixture of stochastic predictions.
+Table XI reports 15-bin ECE, NLL in nats and summed multiclass Brier error per frame. All three means improve slightly for deterministic predictions and worsen for MC. Fitting deterministic logits does not optimize the stochastic mixture.
 
 **Validation settings and confidence-only test decisions**
 
@@ -412,7 +422,7 @@ Table XI separates deterministic and stochastic predictions. Expected calibratio
 | Review, all low SNR (%) | 86.21 ± 1.09 |
 | Review, anomalies (%) | 80.96 ± 0.43 |
 
-Table XII reports the frozen gate. All three seeds exceeded the 90% target on accepted normal test frames. More than half of normal frames were deferred. The ranking curve in Fig. 2 describes this cost for one seed. The low-SNR group includes 3,821 frames and overlaps the anomaly group. Confidence-only routing precedes any comparison with the service, where fault rules have priority. The observed accuracy is conditional and carries no guarantee for another receiver.
+All three historical gates exceeded 90% accuracy on accepted normals while deferring more than half (Table XII and Fig. 2). The 3,821 low-SNR frames overlap the anomaly group. These confidence-only results exclude service rule overrides and give no receiver guarantee.
 
 ![Test coverage and accuracy among accepted normals for seed 2026. Validation fixed the operating point.](../results_paper/phase3/s2026/coverage.png)
 
@@ -436,32 +446,97 @@ For Table XIII we averaged probabilities and SNR estimates within non-overlappin
 | 1 | 10.31 | 13.14 | 14.50 |
 | 100 | 68.76 | 81.55 | 83.83 |
 
-Table XIV reports warm latency. The API loads seed 2026, epoch 58 of 60, by validation score. Ten timed calls per size on generated input include preprocessing, 20 draws, rules and plot arrays. Startup, parsing, transport and serialization are excluded. Tail timings are descriptive. In eight fixed demos all five faults suppressed the label. The three normal captures triggered review, including a correctly identified QPSK capture and misclassified QAM16 and low-SNR BPSK captures.
+Table XIV times ten warm calls per size on generated inputs (seed 2026, validation-selected epoch 58). It includes preprocessing, 20 draws, rules and plot arrays but excludes startup, parsing, transport and serialization. All five fault demos suppressed labels. Review caught three normals, one correct QPSK and two errors (QAM16 and low-SNR BPSK).
 
-## VII. Limitations & Future Work
+### Baseline parity comparison
 
-At negative SNR a short observation can hide discriminative transitions. These experiments establish an empirical limitation for this model and frame length, without proving a physical bound. Both datasets omit the diversity of deployed receivers. The five supervised faults cannot establish open-set performance. Diagnostic percentiles can also produce false alarms on otherwise healthy recordings.
+We ran six checkpoints on validation inputs and averaged saved test accuracies over equal SNR bins. The CCLDNN row uses the reported overall and nonnegative-SNR results and the mean of three points from Fig. 6 [2].
 
-We propose an untouched software-defined radio evaluation partitioned by transmitter, receiver and recording session. It should measure false alarms on healthy signals, unseen-fault recall, calibration after window aggregation and end-to-end latency. A separate validation comparison could fit temperature directly to the stochastic mixture.
+| System | Parameters | Overall | 0 to 18 | 8 to 12 |
+|---|---:|---:|---:|---:|
+| E5 simulated | 220,427 | 58.70 (0.22) | 85.84 (0.07) | 87.85 (0.25) |
+| E2 RadioML | 228,748 | 62.68 (0.20) | 93.01 (0.11) | 94.01 (0.19) |
+| CCLDNN [2] | 754,459 | 59.90 | over 80 | 81.83 |
+
+Values are percentages (seed SD) by dB band. Both RadioML curves improve at positive SNR. Unmatched splits, training budgets (60 versus 30 epochs) and the distinct E5 corpus preclude a ranking. Our split was 70/15/15.
+
+### Independent simulated confirmation
+
+We sealed code, policies and checkpoints with SHA-256 before confirmation. Seed 3026 provided 1,720 calibration recordings. Normal first windows set mixture temperature and score thresholds. Binary calibration also used known faults. Seed 4026 provided 2,200 normals and 1,080 challenges over 20 SNRs and two channels. No normalized window or recording ID overlapped. Each checkpoint processed all 16 consecutive windows once. First-window comparisons share the same 2,200 normals.
+
+We maximized calibration coverage at 90% accepted accuracy per score, separately from deployment cutoffs. Table XVI reports percentages at the fitted cutoff and at 45% coverage. AURC integrates selective error over coverage.
+
+| Score | Coverage | Accepted | At 45% | AURC |
+|---|---:|---:|---:|---:|
+| Maximum softmax | 46.08 | 90.07 | 90.84 | 0.165 |
+| Scaled maximum | 45.88 | 90.15 | 90.74 | 0.165 |
+| MC maximum | 45.53 | 90.55 | 90.74 | 0.165 |
+| Joint | 44.70 | 91.01 | 90.61 | 0.166 |
+
+A paired bootstrap resampled recordings within class, channel and SNR, keeping all three fitted models together. Across 1,000 replicates, deterministic minus joint coverage was +1.38 pp (95% interval +0.88 to +1.86). Accepted accuracy changed by -0.94 pp (-1.56 to -0.32). Neither method met the nominal target for every seed. At equal coverage the gap was small. We set no equivalence margin.
+
+Deterministic scaling reduced mean ECE from 0.030 to 0.028. Direct MC mixture scaling moved ECE from 0.033 to 0.029 and Brier score from 0.51006 to 0.50985. The NLL difference was -0.00024 (interval -0.00100 to +0.00052). Using the deterministic temperature on MC predictions gave NLL 1.211 versus 1.209 unscaled. A repeatable likelihood gain remains unresolved.
+
+![First-window selective risk and pooled reliability. Shading shows one seed SD for maximum softmax and joint confidence.](../results_paper/validation_v1/figures/risk_reliability.png)
+
+### Continuous observations and diagnostic decisions
+
+With joint MC averaging, accuracy increased from 54.38% to 63.95% over 128 to 2,048 samples. The paired gain interval was 8.65 to 10.52 pp. Below zero dB the corresponding values were 27.33% and 43.67%. At 16 windows deterministic probability and logit averaging reached 63.71% and 63.62%. Longer observation explains most of the improvement. Joint ECE rose from 0.033 to 0.149. Applying the unchanged anomaly cutoff to averaged scores reduced recall from 46.88% to 39.20%.
+
+![Effects of extending the same recording. Reliability can worsen while classification improves.](../results_paper/validation_v1/figures/continuous.png)
+
+We challenged the model with three trained impairments, two supervised out-of-scope signals and four unfamiliar waveform families, each with 120 recordings. With the original cutoffs, adding rules to MC gating reduced accepted challenges from 118.33 to 99.67 per checkpoint. Healthy false alarms rose from 1.09% to 4.03%. Replacing the binary cutoff with a stochastic calibration fit reduced accepted challenges to 92.67 with rules, while raising false alarms to 7.71%. The policy stayed unchanged.
+
+The MC anomaly score achieved ROC-AUC 0.927 on trained categories and 0.844 on unfamiliar families against the same normal controls. Full first-window decisions accepted 7.22% of four-position pulses, 1.67% of differential chaos shift keying, 58.06% of four-frequency shift keying and 4.17% of multitone challenges. Deferral differs from positive detection. The classifier has no unfamiliar-family output.
+
+### Exploratory mechanisms and cost
+
+In 18 natural training batches across three frozen models, binary and modulation gradients opposed one another in half the bottleneck probes. Their mean norms were 0.865 and 0.823 versus 0.060 for weighted SNR. These endpoint observations support testing partial isolation but cannot reconstruct training dynamics. Matching eight training examples per class and SNR in each source gave bandwidth KS distance 0.257. The RadioML-trained representation had the largest standardized centroid separation (0.328 versus 0.222 for simulation and 0.228 for mixed training). The local RadioML archive differs in file hash from the training export.
+
+With three CPU threads on an i5-6200U, median single-frame scoring took 2.41 ms for deterministic maximum confidence and 9.48 ms for joint MC confidence (eight warm-ups, 50 calls). MC reused one encoder traversal. Full production analysis took 11.58 ms and a local HTTP upload took 29.70 ms. These are host-specific wall times.
+
+## VII. Limitations and next steps
+
+New simulated draws cannot establish receiver reliability. Intervals condition on three models. Artificial prevalence, sparse family-by-SNR cells and recording-level impulses limit interpretation. Future receiver tests should separate transmitters, receivers and sessions. Policy changes require fresh confirmation data.
 
 ## VIII. Conclusion
 
-The shared model combines modulation, SNR and anomaly estimates at a measured cost of -3.87 ± 0.32 pp relative to modulation-only training. Isolated spectral features recover recognition at the expense of detection. The confidence gate met its conditional target on this benchmark. The remaining cross-source gap makes receiver-specific validation a priority.
+Deterministic confidence was competitive at lower cost. Joint gating exchanged coverage for accuracy. Longer recordings improved recognition but worsened calibration. Rules reduced faulty acceptances while raising healthy alarms and leaving 4FSK exposed. We retain the current policy pending further evaluation.
 
 ## References
 
-[1] T. J. O'Shea, T. Roy, and T. C. Clancy, “[Over-the-air deep learning based radio signal classification](https://doi.org/10.1109/JSTSP.2018.2797022),” *IEEE J. Sel. Topics Signal Process.*, vol. 12, no. 1, pp. 168–179, 2018.
+[1] Timothy James O'Shea, Tamoghna Roy, T. Charles Clancy. [Over-the-Air Deep Learning Based Radio Signal Classification](https://doi.org/10.1109/jstsp.2018.2797022). *IEEE Journal of Selected Topics in Signal Processing*, 2018.
 
-[2] Z. He and X. Zeng, “[Research on communication signal modulation recognition based on a CCLDNN](https://doi.org/10.3390/electronics13091604),” *Electronics*, vol. 13, no. 9, Art. 1604, 2024.
+[2] Zijin He, Xiaodong Zeng. [Research on Communication Signal Modulation Recognition Based on a CCLDNN](https://doi.org/10.3390/electronics13091604). *Electronics*, 2024.
 
-[3] S. Zheng et al., “[Deep Learning-Based SNR Estimation](https://doi.org/10.1109/OJCOMS.2024.3436640),” *IEEE Open Journal of the Communications Society*, vol. 5, pp. 4778–4796, 2024.
+[3] Shilian Zheng, Shurun Chen, Tao Chen, Zhuang Yang, Zhijin Zhao, Xiaoniu Yang. [Deep Learning-Based SNR Estimation](https://doi.org/10.1109/ojcoms.2024.3436640). *IEEE Open Journal of the Communications Society*, 2024.
 
-[4] A. C. S. Thakur and M. Imtiaz, “[Binary transformer detectors for automatic modulation detection under realistic radio frequency impairment conditions](https://doi.org/10.3390/signals7030052),” *Signals*, vol. 7, no. 3, Art. 52, 2026.
+[4] AnuraagChandra Singh Thakur, Masudul Imtiaz. [Binary Transformer Detectors for Automatic Modulation Detection Under Realistic Radio Frequency Impairment Conditions](https://doi.org/10.3390/signals7030052). *Signals*, 2026.
 
-[5] C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, “[On calibration of modern neural networks](https://proceedings.mlr.press/v70/guo17a.html),” *Proc. ICML, PMLR*, vol. 70, pp. 1321–1330, 2017.
+[5] Chuan Guo, Geoff Pleiss, Yu Sun, Kilian Q. Weinberger. [On Calibration of Modern Neural Networks](https://proceedings.mlr.press/v70/guo17a.html). *ICML, PMLR 70*, 2017.
 
-[6] Y. Gal and Z. Ghahramani, “[Dropout as a Bayesian approximation: Representing model uncertainty in deep learning](https://proceedings.mlr.press/v48/gal16.html),” *Proc. ICML, PMLR*, vol. 48, pp. 1050–1059, 2016.
+[6] Yarin Gal, Zoubin Ghahramani. [Dropout as a Bayesian Approximation: Representing Model Uncertainty in Deep Learning](https://proceedings.mlr.press/v48/gal16.html). *ICML, PMLR 48*, 2016.
 
-### Reproduction files
+[7] AnuraagChandra Singh Thakur, Masudul Imtiaz. [Deep Learning for Automatic Modulation Classification: A Review](https://doi.org/10.3390/electronics15102163). *Electronics*, 2026.
 
-[Protocol](README.md) · [Per-seed data and unrounded statistics](../results_paper/phase3/publication_metrics.csv) · [Latency](../results_paper/phase2/cpu_benchmark.json) · [Service responses](../results_paper/phase3/service.json)
+[8] Mohamed A. Abdel‐Moneim, Walid El‐Shafai, Nariman Abdel‐Salam, El‐Sayed M. El‐Rabaie, Fathi E. Abd El‐Samie. [A survey of traditional and advanced automatic modulation classification techniques, challenges, and some novel trends](https://doi.org/10.1002/dac.4762). *International Journal of Communication Systems*, 2021.
+
+[9] D.R. Pauluzzi, N.C. Beaulieu. [A comparison of SNR estimation techniques for the AWGN channel](https://doi.org/10.1109/26.871393). *IEEE Transactions on Communications*, 2000.
+
+[10] Thien Huynh-The, Cam-Hao Hua, Quoc-Viet Pham, Dong-Seong Kim. [MCNet: An Efficient CNN Architecture for Robust Automatic Modulation Classification](https://doi.org/10.1109/lcomm.2020.2968030). *IEEE Communications Letters*, 2020.
+
+[11] Taotao Li, Zhenyu Wen, Yang Long, Zhen Hong, Shilian Zheng, Li Yu, Bo Chen, Xiaoniu Yang, Ling Shao. [The Importance of Expert Knowledge for Automatic Modulation Open Set Recognition](https://doi.org/10.1109/tpami.2023.3294505). *IEEE Transactions on Pattern Analysis and Machine Intelligence*, 2023.
+
+[12] Sreeraj Rajendran, Wannes Meert, Vincent Lenders, Sofie Pollin. [Unsupervised Wireless Spectrum Anomaly Detection With Interpretable Features](https://doi.org/10.1109/tccn.2019.2911524). *IEEE Transactions on Cognitive Communications and Networking*, 2019.
+
+[13] Zhiyuan Wu, Xin Xiang, Pengyu Dong, Rui Wang, Guo Xiao. [MSTFFNet: Multi-Scale Time-Frequency Fusion with Self-Estimated SNR Conditioning for Robust Automatic Modulation Recognition](https://doi.org/10.3390/s26165208). *Sensors*, 2026.
+
+[14] Xiang Wang, Yurui Zhao, Zhitao Huang. [A Survey of Deep Transfer Learning in Automatic Modulation Classification](https://doi.org/10.1109/tccn.2025.3558027). *IEEE Transactions on Cognitive Communications and Networking*, 2025.
+
+[15] Timothy J O'Shea, Nathan West. [Radio Machine Learning Dataset Generation with GNU Radio](https://pubs.gnuradio.org/index.php/grcon/article/view/11). *Proceedings of the 6th GNU Radio Conference*, 2016.
+
+[16] Anu Jagannath, Jithin Jagannath. [Multi-task Learning Approach for Automatic Modulation and Wireless Signal Classification](https://arxiv.org/abs/2101.10254). *arXiv:2101.10254*, 2021.
+
+[17] H. Xu, B. He, S. Wang. [Joint Interference Detection and Identification via Adversarial Multi-task Learning](https://arxiv.org/abs/2604.08607). *arXiv:2604.08607*, 2026.
+
+[Evidence package](../results_paper/validation_v1/REPORT.md) | [Protocol](validation/PROTOCOL.md)

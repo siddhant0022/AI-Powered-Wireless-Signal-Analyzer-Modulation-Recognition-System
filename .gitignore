@@ -25,3 +25,7 @@ web/dist/
 /publication_artifacts/
 /publication_artifacts.zip
 /results_paper/texcheck/
+
+!/results_paper/validation_v1/*.md
+!/results_paper/validation_v1/protocol.sha256
+/results_paper/validation_v1/wandb_local/
